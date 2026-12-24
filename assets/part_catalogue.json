@@ -44,7 +44,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "small_frame"
         },
         {
@@ -77,7 +77,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "medium_frame"
         },
         {
@@ -110,7 +110,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "heavy_frame"
         },
         {
@@ -143,7 +143,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "long_frame"
         },
         {
@@ -176,7 +176,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "wide_frame"
         },
         {
@@ -209,7 +209,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "reinforced_frame"
         },
         {
@@ -242,7 +242,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "armoured_hull"
         },
         {
@@ -275,7 +275,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "double_deck_frame"
         },
         {
@@ -308,7 +308,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "modular_frame"
         },
         {
@@ -341,7 +341,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "lightweight_frame"
         }
       ]
@@ -380,7 +380,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "rubber_track"
         },
         {
@@ -413,7 +413,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "steel_track"
         },
         {
@@ -446,7 +446,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "wide_track"
         },
         {
@@ -479,7 +479,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "small_wheel"
         },
         {
@@ -512,7 +512,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "large_wheel"
         },
         {
@@ -545,7 +545,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "double_wheel_assembly"
         },
         {
@@ -578,7 +578,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "suspension_spring"
         },
         {
@@ -611,7 +611,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "shock_absorber"
         },
         {
@@ -644,7 +644,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "drive_sprocket"
         },
         {
@@ -677,7 +677,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "idler_wheel"
         },
         {
@@ -710,7 +710,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "stabilizer"
         },
         {
@@ -743,7 +743,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "booster_wheel"
         }
       ]
@@ -782,7 +782,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "small_cannon"
         },
         {
@@ -815,7 +815,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "heavy_cannon"
         },
         {
@@ -848,7 +848,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "double_cannon"
         },
         {
@@ -881,7 +881,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "laser_turret"
         },
         {
@@ -914,7 +914,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "plasma_turret"
         },
         {
@@ -947,7 +947,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "rocket_launcher"
         },
         {
@@ -980,7 +980,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "mortar"
         },
         {
@@ -1013,7 +1013,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "electric_blaster"
         },
         {
@@ -1046,7 +1046,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "pulse_cannon"
         },
         {
@@ -1079,7 +1079,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "rapid_fire_turret"
         },
         {
@@ -1112,7 +1112,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "energy_cannon"
         },
         {
@@ -1145,7 +1145,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "rotating_turret"
         }
       ]
@@ -1184,7 +1184,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "front_armour"
         },
         {
@@ -1217,7 +1217,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "rear_armour"
         },
         {
@@ -1250,7 +1250,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "side_armour"
         },
         {
@@ -1283,7 +1283,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "top_armour"
         },
         {
@@ -1316,7 +1316,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "steel_plate"
         },
         {
@@ -1349,7 +1349,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "titanium_plate"
         },
         {
@@ -1382,7 +1382,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "reinforced_shield"
         },
         {
@@ -1415,7 +1415,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "energy_shield"
         },
         {
@@ -1448,7 +1448,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "bumper"
         },
         {
@@ -1481,7 +1481,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "corner_guard"
         },
         {
@@ -1514,7 +1514,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "protective_dome"
         }
       ]
@@ -1553,7 +1553,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "small_engine"
         },
         {
@@ -1586,7 +1586,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "medium_engine"
         },
         {
@@ -1619,7 +1619,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "heavy_engine"
         },
         {
@@ -1652,7 +1652,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "electric_motor"
         },
         {
@@ -1685,7 +1685,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "turbo_engine"
         },
         {
@@ -1718,7 +1718,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "battery_pack"
         },
         {
@@ -1751,7 +1751,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "energy_cell"
         },
         {
@@ -1784,7 +1784,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "generator"
         },
         {
@@ -1817,7 +1817,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "cooling_fan"
         },
         {
@@ -1850,7 +1850,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "power_core"
         },
         {
@@ -1883,7 +1883,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "fuel_tank"
         },
         {
@@ -1916,7 +1916,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "engine_controller"
         }
       ]
@@ -1955,7 +1955,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "repair_module"
         },
         {
@@ -1988,7 +1988,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "shield_generator"
         },
         {
@@ -2021,7 +2021,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "radar"
         },
         {
@@ -2054,7 +2054,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "scanner"
         },
         {
@@ -2087,7 +2087,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "speed_booster"
         },
         {
@@ -2120,7 +2120,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "jump_module"
         },
         {
@@ -2153,7 +2153,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "repair_drone"
         },
         {
@@ -2186,7 +2186,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "magnetic_pickup"
         },
         {
@@ -2219,7 +2219,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "energy_collector"
         },
         {
@@ -2252,7 +2252,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "auto_balancer"
         },
         {
@@ -2285,7 +2285,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "cooling_system"
         },
         {
@@ -2318,7 +2318,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "stealth_module"
         }
       ]
@@ -2357,7 +2357,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "headlights"
         },
         {
@@ -2390,7 +2390,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "searchlights"
         },
         {
@@ -2423,7 +2423,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "warning_lights"
         },
         {
@@ -2456,7 +2456,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "flags"
         },
         {
@@ -2489,7 +2489,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "antennas"
         },
         {
@@ -2522,7 +2522,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "exhaust_pipes"
         },
         {
@@ -2555,7 +2555,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "spoilers"
         },
         {
@@ -2588,7 +2588,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "decorative_spikes"
         },
         {
@@ -2621,7 +2621,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "number_plates"
         },
         {
@@ -2654,7 +2654,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "emblems"
         },
         {
@@ -2687,7 +2687,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "neon_lights"
         },
         {
@@ -2720,7 +2720,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "animated_flames"
         },
         {
@@ -2753,7 +2753,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "smoke_exhaust"
         },
         {
@@ -2786,7 +2786,7 @@
               "direction": "left"
             }
           ],
-          "spriteAtlas": "sprites/tank_parts_atlas.png",
+          "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "paint_patterns"
         }
       ]
