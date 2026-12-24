@@ -176,12 +176,6 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
   lineWorld(x+w*.22f,y+h*.36f,x+w*.78f,y+h*.36f,.82f,.89f,.93f);
   float pulse=.5f+.5f*sinf(t*2.8f);circleWorld(cx,cy+h*.12f,2.5f,1.0f,.55f+.35f*pulse,.20f,true);
  }
- //
-  rectWorld(x+w*.12f,y+h*.22f,w*.76f,h*.56f,.16f,.25f,.34f);
-  rectWorld(x+w*.18f,y+h*.28f,w*.64f,h*.44f,.33f,.47f,.58f);
-  lineWorld(x+w*.22f,y+h*.36f,x+w*.78f,y+h*.36f,.82f,.89f,.93f);
-  float pulse=.5f+.5f*sinf(t*2.8f);circleWorld(cx,cy+h*.12f,2.5f,1.0f,.55f+.35f*pulse,.20f,true);
- }
  // Socket ports are always visible and align with the actual part definition.
  for(const auto& s:d.sockets){
   int sw=d.width,sh=d.height;int sx=s.x,sy=s.y;
