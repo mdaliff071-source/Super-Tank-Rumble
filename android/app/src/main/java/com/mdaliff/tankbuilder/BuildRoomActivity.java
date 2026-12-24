@@ -106,7 +106,10 @@ public final class BuildRoomActivity extends Activity {
    int action=e.getActionMasked();
    if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;return true;}
    if(action==MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount()>=2){
-    multiTouch=true;rotationAccumulator=0;lastAngle=(float)Math.atan2(e.getY(1)-e.getY(0),e.getX(1)-e.getX(0));
+    multiTouch=true;rotationAccumulator=0;
+    final float pickX=e.getX(0),pickY=e.getY(0);
+    queueEvent(()->{int hit=NativeBuilder.hitTest(pickX,pickY);if(hit!=0)selectedPartId=hit;});
+    lastAngle=(float)Math.atan2(e.getY(1)-e.getY(0),e.getX(1)-e.getX(0));
     float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);lastDistance=(float)Math.sqrt(dx*dx+dy*dy);
     lastMidX=(e.getX(0)+e.getX(1))*.5f;lastMidY=(e.getY(0)+e.getY(1))*.5f;return true;
    }
