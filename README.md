@@ -1,23 +1,21 @@
-# Modular Tank Builder
+# Original Modular Tank Builder — Native Build Room
 
-An original, lightweight 2D modular vehicle-building game for Android ARMv7 (armeabi-v7a). This repository currently targets the **Build Room only**.
+Phone-first original 2D modular vehicle construction project. Current milestone: Build Room source, part catalogue, placement/rotation/move/remove, boundary socket joints, connected groups, mass balance and Android NDK/JNI/OpenGL ES 2 starter layer.
 
-## Current scope
-- Scrollable categorized parts catalogue
-- Grid-based placement with drag, move, rotate and delete
-- Part connection points and joint validation
-- Lightweight mass and balance estimates
-- Blueprint save/load foundation
+## Target
+- Android 7.0+ (minSdk 24), ARMv7 32-bit (armeabi-v7a)
+- C++11 native core and JNI bridge
+- OpenGL ES 2 lightweight canvas
 
-## Explicitly out of scope for this phase
-- Multiplayer lobby or rooms
-- Online battle system
-- APK delivery
+## Scope
+Build Room only. No multiplayer lobby, server, battle mode or APK release in this milestone. Android Gradle project is source scaffolding and has not yet been built or verified as an APK.
 
-## Design principles
-- Original code, UI and artwork; no copied game assets.
-- Touch-first controls for older Android devices.
-- Keep rendering and memory use low for ARMv7 / 2 GB RAM devices.
-- Structural, movement, utility and decorative components only in this build-room phase.
+## Layout
+- native/: C++ placement, collision, rotation, joints and build statistics.
+- assets/part_catalogue.json: all requested part categories and rarity tiers.
+- assets/sprites/: generated transparent game-art atlas source.
+- android/: Java wrapper and JNI/GLES2 native source.
+- tests/: C++ core tests.
 
-See [Build Room specification](docs/BUILD_ROOM.md) and [part catalogue](assets/part_catalogue.json).
+## Test
+Run cmake -S . -B build, cmake --build build, then ctest --test-dir build --output-on-failure.
