@@ -21,6 +21,7 @@ public final class BuildRoomActivity extends Activity {
  private final int[] downHit={0};
  private float downX,downY;
  private boolean dragged=false;
+ private final java.util.ArrayList<Runnable> pendingNative=new java.util.ArrayList<>();
 
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
@@ -34,7 +35,7 @@ public final class BuildRoomActivity extends Activity {
   Button rotate=new Button(this); rotate.setText("ROTATE 90°"); rotate.setOnClickListener(v->{canvas.queueEvent(()->{int id=downHit[0];if(id!=0)NativeBuilder.rotate(id,1);});});
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->canvas.queueEvent(()->{if(downHit[0]!=0){NativeBuilder.remove(downHit[0]);downHit[0]=0;}}));
   bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
-  canvas=new BuilderView(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
+  canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a catalogue part, then tap the grid. Drag placed parts to move.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
  }
@@ -53,7 +54,7 @@ public final class BuildRoomActivity extends Activity {
    }
   }catch(Exception e){TextView err=new TextView(this);err.setText("Catalogue load error: "+e.getMessage());err.setTextColor(Color.RED);list.addView(err);}
  }
- private void canvasRegisterLater(String id,int w,int h,float m){if(canvas!=null)canvas.queueEvent(()->NativeBuilder.registerPart(id,w,h,m));}
+ private void canvasRegisterLater(String id,int w,int h,float m){Runnable task=()->NativeBuilder.registerPart(id,w,h,m);if(canvas!=null)canvas.queueEvent(task);else pendingNative.add(task);}
  @Override protected void onPause(){super.onPause();if(canvas!=null)canvas.onPause();}
  @Override protected void onResume(){super.onResume();if(canvas!=null)canvas.onResume();}
 
@@ -66,7 +67,7 @@ public final class BuildRoomActivity extends Activity {
     int[] cell=NativeBuilder.screenToGrid(x,y);
     if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;}
     else {int id=NativeBuilder.place(selectedId,cell[0],cell[1]);if(id!=0)downHit[0]=id;}
-    status.post(()->status.setText(NativeBuilder.stats()));
+    String info=NativeBuilder.stats();status.post(()->status.setText(info));
    });return true;}
    return true;
   }
