@@ -62,6 +62,25 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
   for(int i=0;i<4;i++){float fx=x+w*(.25f+i*.16f);lineWorld(fx,y+h*.30f,fx,y+h*.68f,.72f,.78f,.82f);}
   float pulse=.5f+.5f*sinf(t*4.0f);circleWorld(cx,cy,CELL*(.055f+.035f*pulse),1.0f,.52f,.18f,true);
   circleWorld(x+w*.22f,y+h*.28f,2.3f,.88f,.91f,.94f,true);circleWorld(x+w*.78f,y+h*.72f,2.3f,.88f,.91f,.94f,true);
+  if(id.find("battery")!=std::string::npos||id=="energy_cell"){
+   for(int i=0;i<4;i++)rectWorld(x+w*(.25f+i*.13f),y+h*.42f,w*.075f,h*.18f,.32f,.94f,.68f);
+   lineWorld(x+w*.34f,y+h*.18f,x+w*.66f,y+h*.18f,.82f,.90f,.94f);
+  } else if(id.find("motor")!=std::string::npos){
+   circleWorld(cx,cy,fminf(w,h)*.22f,.08f,.13f,.17f,true);circleWorld(cx,cy,fminf(w,h)*.15f,.70f,.78f,.82f,false);
+   for(int i=0;i<6;i++){float a=i*1.0472f;lineWorld(cx,cy,cx+cosf(a)*w*.23f,cy+sinf(a)*h*.23f,.78f,.86f,.90f);}
+  } else if(id=="generator"){
+   for(int i=0;i<5;i++){float px=x+w*(.24f+i*.13f);circleWorld(px,cy,3.2f,.93f,.70f,.24f,false);}
+   lineWorld(x+w*.18f,y+h*.28f,x+w*.82f,y+h*.28f,.78f,.86f,.90f);
+  } else if(id=="power_core"){
+   circleWorld(cx,cy,fminf(w,h)*.28f,.16f,.48f,.60f,false);
+   circleWorld(cx,cy,fminf(w,h)*.16f,.40f,.92f,1.0f,true);
+  } else if(id=="fuel_tank"){
+   circleWorld(x+w*.20f,cy,h*.22f,.62f,.70f,.74f,true);circleWorld(x+w*.80f,cy,h*.22f,.62f,.70f,.74f,true);
+   lineWorld(x+w*.20f,y+h*.30f,x+w*.80f,y+h*.30f,.82f,.88f,.91f);
+   lineWorld(x+w*.20f,y+h*.70f,x+w*.80f,y+h*.70f,.82f,.88f,.91f);
+  } else {
+   for(int i=0;i<3;i++)lineWorld(x+w*(.25f+i*.22f),y+h*.28f,x+w*(.25f+i*.22f),y+h*.72f,.75f,.84f,.89f);
+  }
  } else if(id.find("armour")!=std::string::npos||id.find("armor")!=std::string::npos||id.find("hull")!=std::string::npos||id.find("plate")!=std::string::npos||id.find("shield")!=std::string::npos||id.find("dome")!=std::string::npos||id.find("bumper")!=std::string::npos||id.find("corner_guard")!=std::string::npos){
   // Bevelled armour plate with inset panel and rivets.
   std::vector<GLfloat> poly;float pts[8]={x+w*.12f,y+h*.08f,x+w*.88f,y+h*.08f,x+w*.96f,y+h*.22f,x+w*.88f,y+h*.92f};
@@ -70,6 +89,15 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
   lineWorld(x+w*.18f,y+h*.22f,x+w*.82f,y+h*.22f,.78f,.84f,.89f);
   lineWorld(x+w*.18f,y+h*.78f,x+w*.82f,y+h*.78f,.20f,.25f,.31f);
   for(int i=0;i<4;i++)circleWorld(x+w*(.22f+i*.19f),cy,2.4f,.91f,.75f,.34f,true);
+  if(id=="front_armour"){lineWorld(x+w*.50f,y+h*.12f,x+w*.50f,y+h*.88f,.90f,.94f,.96f);lineWorld(x+w*.22f,y+h*.50f,x+w*.50f,y+h*.20f,.72f,.80f,.86f);}
+  else if(id=="rear_armour"){for(int i=0;i<4;i++)lineWorld(x+w*.22f,y+h*(.32f+i*.11f),x+w*.78f,y+h*(.32f+i*.11f),.17f,.23f,.29f);}
+  else if(id=="side_armour"){lineWorld(x+w*.22f,y+h*.35f,x+w*.78f,y+h*.35f,.88f,.92f,.94f);lineWorld(x+w*.22f,y+h*.65f,x+w*.78f,y+h*.65f,.18f,.24f,.30f);}
+  else if(id=="top_armour"){circleWorld(cx,cy,fminf(w,h)*.20f,.16f,.22f,.28f,true);circleWorld(cx,cy,fminf(w,h)*.14f,.70f,.77f,.82f,false);}
+  else if(id=="steel_plate"||id=="titanium_plate"){for(int i=0;i<5;i++)lineWorld(x+w*(.16f+i*.14f),y+h*.25f,x+w*(.30f+i*.14f),y+h*.75f,.76f,.83f,.88f);}
+  else if(id=="reinforced_shield"){lineWorld(x+w*.25f,y+h*.18f,x+w*.75f,y+h*.18f,.95f,.80f,.32f);lineWorld(x+w*.25f,y+h*.82f,x+w*.75f,y+h*.82f,.95f,.80f,.32f);}
+  else if(id=="bumper"){for(int i=0;i<5;i++)circleWorld(x+w*(.20f+i*.15f),y+h*.82f,3.5f,.16f,.22f,.28f,true);}
+  else if(id=="corner_guard"){lineWorld(x+w*.18f,y+h*.18f,x+w*.82f,y+h*.82f,.91f,.78f,.35f);lineWorld(x+w*.82f,y+h*.18f,x+w*.18f,y+h*.82f,.91f,.78f,.35f);}
+  else if(id=="protective_dome"){circleWorld(cx,cy,fminf(w,h)*.28f,.18f,.60f,.74f,false);circleWorld(cx,cy,fminf(w,h)*.18f,.38f,.82f,.91f,false);}
  } else if(id.find("frame")!=std::string::npos||id.find("modular")!=std::string::npos){
   // Open structural beam: no filled box, only rails, cross braces and fasteners.
   float thick=fmaxf(4.0f,fminf(w,h)*.12f);
