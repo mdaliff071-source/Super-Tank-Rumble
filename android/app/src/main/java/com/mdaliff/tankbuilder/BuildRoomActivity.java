@@ -47,15 +47,54 @@ public final class BuildRoomActivity extends Activity {
   try{
    InputStream in=getAssets().open("part_catalogue.json");ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=in.read(buf))>0)out.write(buf,0,n);
    JSONObject root=new JSONObject(new String(out.toByteArray(),"UTF-8"));JSONArray cats=root.getJSONArray("categories");
-   for(int c=0;c<cats.length();c++){JSONObject cat=cats.getJSONObject(c);TextView label=new TextView(this);label.setText(cat.getString("title").toUpperCase());label.setTextColor(0xFF75C8FF);label.setPadding(8,14,4,5);list.addView(label);
+   for(int c=0;c<cats.length();c++){JSONObject cat=cats.getJSONObject(c);if("weapons".equals(cat.getString("id")))continue;TextView label=new TextView(this);label.setText(cat.getString("title").toUpperCase());label.setTextColor(0xFF75C8FF);label.setPadding(8,14,4,5);list.addView(label);
     JSONArray items=cat.getJSONArray("items");
     for(int i=0;i<items.length();i++){JSONObject p=items.getJSONObject(i);String id=p.getString("id"),name=p.getString("name");int w=p.getInt("gridWidth"),h=p.getInt("gridHeight");float mass=(float)p.getDouble("mass");
-     Button item=new Button(this);item.setText(name+"  •  "+p.getString("rarity"));item.setTextSize(10);item.setAllCaps(false);item.setOnClickListener(v->{selectedId=id;status.setText("Selected: "+name+" | tap canvas to place");});
-     list.addView(item,new LinearLayout.LayoutParams(-1,dp(42)));
+     Button item=new Button(this);item.setText(name+"\n"+describePart(id)+"  •  "+p.getString("rarity"));item.setTextSize(10);item.setAllCaps(false);item.setGravity(Gravity.CENTER_VERTICAL|Gravity.LEFT);item.setOnClickListener(v->{selectedId=id;status.setText("Selected: "+name+" | tap canvas to place");});
+     list.addView(item,new LinearLayout.LayoutParams(-1,dp(54)));
      canvasRegisterLater(id,w,h,mass);
     }
    }
   }catch(Exception e){TextView err=new TextView(this);err.setText("Catalogue load error: "+e.getMessage());err.setTextColor(Color.RED);list.addView(err);}
+ }
+ private String describePart(String id){
+  if(id.contains("frame"))return "Open support structure for joining modules";
+  if(id.contains("hull"))return "Main protective body shell";
+  if(id.contains("track"))return "Continuous tread belt for rolling movement";
+  if(id.contains("wheel")||id.contains("sprocket"))return "Round rolling or drive component";
+  if(id.contains("spring"))return "Flexible suspension spring";
+  if(id.contains("shock_absorber"))return "Suspension damper";
+  if(id.contains("stabilizer"))return "Helps keep the build steady";
+  if(id.contains("armour")||id.contains("armor")||id.contains("plate"))return "Protective outer panel";
+  if(id.contains("shield")||id.contains("dome"))return "Protective curved module";
+  if(id.contains("bumper")||id.contains("corner_guard"))return "Edge and corner protection";
+  if(id.contains("engine"))return "Power unit with cooling fins";
+  if(id.contains("motor"))return "Electric rotation motor";
+  if(id.contains("battery")||id.contains("energy_cell"))return "Stored electrical power";
+  if(id.contains("generator")||id.contains("power_core"))return "Produces or distributes energy";
+  if(id.contains("fuel_tank"))return "Fuel storage module";
+  if(id.contains("cooling_fan")||id.contains("cooling_system"))return "Airflow and heat control";
+  if(id.contains("radar"))return "Rotating scan display";
+  if(id.contains("scanner"))return "Detection and scan module";
+  if(id.contains("antenna"))return "Signal mast";
+  if(id.contains("repair"))return "Maintenance support module";
+  if(id.contains("speed_booster"))return "Movement assist module";
+  if(id.contains("jump_module"))return "Spring-assisted lift module";
+  if(id.contains("drone"))return "Small animated utility unit";
+  if(id.contains("magnetic"))return "Magnetic collection module";
+  if(id.contains("collector"))return "Energy collection panel";
+  if(id.contains("balancer"))return "Balance and alignment module";
+  if(id.contains("stealth"))return "Low-profile utility shell";
+  if(id.contains("headlights")||id.contains("searchlights")||id.contains("warning_lights")||id.contains("neon"))return "Lighting and visibility part";
+  if(id.contains("flag"))return "Decorative flag on a pole";
+  if(id.contains("exhaust")||id.contains("smoke"))return "Animated exhaust decoration";
+  if(id.contains("spoiler"))return "Rear stabilizing fin";
+  if(id.contains("spikes"))return "Decorative raised trim";
+  if(id.contains("number_plate"))return "Identification plate";
+  if(id.contains("emblem"))return "Decorative badge";
+  if(id.contains("paint"))return "Surface pattern panel";
+  if(id.contains("pivot"))return "General-purpose rotating connector";
+  return "Decorative utility component";
  }
  private void canvasRegisterLater(String id,int w,int h,float m){Runnable task=()->NativeBuilder.registerPart(id,w,h,m);if(canvas!=null)canvas.queueEvent(task);else pendingNative.add(task);}
  @Override protected void onPause(){super.onPause();if(canvas!=null)canvas.onPause();}
