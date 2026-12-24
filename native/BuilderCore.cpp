@@ -1,6 +1,30 @@
 #include "BuilderCore.h"
 #include <algorithm>
 #include <set>
+
+#include <cmath>
+#include <string>
+namespace {
+struct P2 { float x,y; };
+static std::vector<P2> collisionPolygon(const PartDef& d,int x,int y,int rotation){
+ std::vector<P2> p; const std::string& id=d.id;
+ bool wheel=id.find("wheel")!=std::string::npos||id.find("sprocket")!=std::string::npos;
+ bool panel=id.find("armour")!=std::string::npos||id.find("armor")!=std::string::npos||id.find("plate")!=std::string::npos||id.find("hull")!=std::string::npos||id.find("shield")!=std::string::npos;
+ if(wheel){float r=std::min(d.width,d.height)*.46f,cx=d.width*.5f,cy=d.height*.5f;for(int i=0;i<16;i++){float a=6.28318530718f*i/16;p.push_back({cx+std::cos(a)*r,cy+std::sin(a)*r});}}
+ else if(panel){float q=std::min(d.width,d.height)*.14f;p={{q,0},{(float)d.width-q,0},{(float)d.width,q},{(float)d.width,(float)d.height-q},{(float)d.width-q,(float)d.height},{q,(float)d.height},{0,(float)d.height-q},{0,q}};}
+ else {float q=std::min(d.width,d.height)*.06f;p={{q,0},{(float)d.width-q,0},{(float)d.width,q},{(float)d.width,(float)d.height-q},{(float)d.width-q,(float)d.height},{q,(float)d.height},{0,(float)d.height-q},{0,q}};}
+ for(auto& v:p){P2 a=v;switch(((rotation%4)+4)%4){case 1:v={float(d.height)-a.y,a.x};break;case 2:v={float(d.width)-a.x,float(d.height)-a.y};break;case 3:v={a.y,float(d.width)-a.x};break;default:break;}v.x+=x;v.y+=y;}
+ return p;
+}
+static bool separatedOnAxes(const std::vector<P2>& a,const std::vector<P2>& b){
+ for(size_t i=0;i<a.size();++i){P2 p=a[i],q=a[(i+1)%a.size()];float ax=-(q.y-p.y),ay=q.x-p.x;float amin=1e30f,amax=-1e30f,bmin=1e30f,bmax=-1e30f;
+  for(const auto& v:a){float d=v.x*ax+v.y*ay;amin=std::min(amin,d);amax=std::max(amax,d);}
+  for(const auto& v:b){float d=v.x*ax+v.y*ay;bmin=std::min(bmin,d);bmax=std::max(bmax,d);}
+  if(amax<=bmin+0.001f||bmax<=amin+0.001f)return true;
+ }return false;
+}
+static bool polygonsOverlap(const std::vector<P2>& a,const std::vector<P2>& b){return !separatedOnAxes(a,b)&&!separatedOnAxes(b,a);}
+}
 namespace builder {
 static int mod4(int n){n%=4;return n<0?n+4:n;}
 static Vec2i rotateBoundary(int x,int y,int w,int h,int r){switch(mod4(r)){case 1:return Vec2i{h-y,x};case 2:return Vec2i{w-x,h-y};case 3:return Vec2i{y,w-x};default:return Vec2i{x,y};}}
@@ -17,10 +41,11 @@ bool BuilderCore::registerPart(const PartDef& d){
 }
 bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int rotation)const{
  const PartDef* d=getDefinition(id);if(!d)return false;
- int candidateW=widthAt(*d,rotation),candidateH=heightAt(*d,rotation);
+ const std::vector<P2> candidate=collisionPolygon(*d,x,y,rotation);
  for(const auto& p:parts_){if(p.instanceId==ignore)continue;const PartDef* o=getDefinition(p.definitionId);if(!o)continue;
-  int w=widthAt(*o,p.rotation),h=heightAt(*o,p.rotation);
-  if(x<p.x+w&&x+candidateW>p.x&&y<p.y+h&&y+candidateH>p.y)return false;}return true;
+  const std::vector<P2> existing=collisionPolygon(*o,p.x,p.y,p.rotation);
+  if(polygonsOverlap(candidate,existing))return false;
+ }return true;
 }
 bool BuilderCore::place(const std::string& id,int x,int y,uint32_t* out){if(!canPlace(id,x,y))return false;PlacedPart p{nextId_++,id,x,y,0};parts_.push_back(p);if(out)*out=p.instanceId;rebuildJoints();return true;}
 bool BuilderCore::movePart(uint32_t id,int x,int y){for(auto& p:parts_)if(p.instanceId==id){if(!canPlace(p.definitionId,x,y,id,p.rotation))return false;p.x=x;p.y=y;rebuildJoints();return true;}return false;}
