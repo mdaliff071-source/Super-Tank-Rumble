@@ -9,7 +9,7 @@ enum Direction { UP=0, RIGHT=1, DOWN=2, LEFT=3 };
 struct Socket { int x; int y; Direction direction; };
 struct PartDef { std::string id; int width; int height; float mass; std::vector<Socket> sockets; };
 struct PlacedPart { uint32_t instanceId; std::string definitionId; int x; int y; int rotation; };
-struct Joint { uint32_t a; uint32_t b; Vec2i position; };
+struct Joint { uint32_t a; uint32_t b; Vec2i position; bool strong; };
 struct BuildStats { float totalMass; float centerX; float centerY; int partCount; int connectedGroups; int jointCount; };
 class BuilderCore {
 public:
@@ -22,6 +22,7 @@ public:
  const std::vector<PlacedPart>& parts() const { return parts_; }
  const std::vector<Joint>& joints() const { return joints_; }
  const PartDef* getDefinition(const std::string& id) const;
+ bool setJointStateAt(int x,int y,bool strong);
  BuildStats stats() const;
  void clear();
 private:
