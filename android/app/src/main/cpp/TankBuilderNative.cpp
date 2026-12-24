@@ -16,7 +16,8 @@ static GLuint program=0;
 static GLint colorLoc=-1;
 static int viewW=1,viewH=1;
 static float panX=0,panY=0,zoom=1;
-static const float CELL=48.0f;
+static const int SUB=8;
+static const float CELL=6.0f; // 48px logical cells split into 8 placement steps
 static const int BUILD_W=12, BUILD_H=8;
 static const char* VS="attribute vec2 p; uniform vec4 c; varying vec4 v; void main(){gl_Position=vec4(p,0.,1.);v=c;}";
 static const char* FS="precision mediump float; varying vec4 v; void main(){gl_FragColor=v;}";
@@ -218,13 +219,13 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
 
 
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){init();glClearColor(.055f,.075f,.10f,1);}
-extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceChanged(JNIEnv*,jclass,jint w,jint h){viewW=w>0?w:1;viewH=h>0?h:1;glViewport(0,0,viewW,viewH);zoom=fmaxf(.30f,fminf(1.0f,fminf((float)viewW/(BUILD_W*CELL),(float)viewH/(BUILD_H*CELL))));panX=0;panY=0;}
+extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceChanged(JNIEnv*,jclass,jint w,jint h){viewW=w>0?w:1;viewH=h>0?h:1;glViewport(0,0,viewW,viewH);zoom=fmaxf(.65f,fminf(1.35f,fminf((float)viewW/(BUILD_W*48.0f),(float)viewH/(BUILD_H*48.0f))*1.18f));panX=0;panY=0;}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_render(JNIEnv*,jclass){
  glClear(GL_COLOR_BUFFER_BIT);init();if(!program)return;
  // Compact 12 x 8 build area. Its limits are enforced invisibly; no enclosing box is drawn.
  std::vector<GLfloat> grid;
- for(int x=0;x<=BUILD_W;x++){float a,b,c,d;clip(x*CELL,0,&a,&b);clip(x*CELL,BUILD_H*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
- for(int y=0;y<=BUILD_H;y++){float a,b,c,d;clip(0,y*CELL,&a,&b);clip(BUILD_W*CELL,y*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
+ for(int x=0;x<=BUILD_W*SUB;x++){float a,b,c,d;clip(x*CELL,0,&a,&b);clip(x*CELL,BUILD_H*SUB*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
+ for(int y=0;y<=BUILD_H*SUB;y++){float a,b,c,d;clip(0,y*CELL,&a,&b);clip(BUILD_W*SUB*CELL,y*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
  draw(grid,GL_LINES,.055f,.080f,.112f);
  float t=nowSeconds();
  for(const auto& j:core.joints()){float wx=j.position.x*CELL,wy=j.position.y*CELL;circleWorld(wx,wy,9.0f/zoom,.015f,.035f,.05f,true);circleWorld(wx,wy,6.8f/zoom,1.0f,.72f,.12f,true);circleWorld(wx,wy,3.2f/zoom,.10f,.20f,.25f,true);circleWorld(wx,wy,1.4f/zoom,1.0f,.93f,.58f,true);}
@@ -235,12 +236,12 @@ extern "C" JNIEXPORT jint JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_hit
 }
 extern "C" JNIEXPORT jintArray JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_screenToGrid(JNIEnv* e,jclass,jfloat sx,jfloat sy){int x,y;screenGrid(sx,sy,&x,&y);jint a[2]={x,y};jintArray out=e->NewIntArray(2);e->SetIntArrayRegion(out,0,2,a);return out;}
 extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_registerPart(JNIEnv* e,jclass,jstring s,jint w,jint h,jfloat m){
- const char* id=e->GetStringUTFChars(s,0);PartDef d;d.id=id;d.width=w;d.height=h;d.mass=m;
- d.sockets={{w/2,0,UP},{w,h/2,RIGHT},{w/2,h,DOWN},{0,h/2,LEFT}};
+ const char* id=e->GetStringUTFChars(s,0);PartDef d;d.id=id;d.width=w*SUB;d.height=h*SUB;d.mass=m;
+ d.sockets={{d.width/2,0,UP},{d.width,d.height/2,RIGHT},{d.width/2,d.height,DOWN},{0,d.height/2,LEFT}};
  bool ok=core.registerPart(d);e->ReleaseStringUTFChars(s,id);return ok?JNI_TRUE:JNI_FALSE;
 }
-extern "C" JNIEXPORT jint JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_place(JNIEnv* e,jclass,jstring s,jint x,jint y){const char* id=e->GetStringUTFChars(s,0);const PartDef* d=core.getDefinition(id);bool inside=d&&x>=0&&y>=0&&x+d->width<=BUILD_W&&y+d->height<=BUILD_H;uint32_t out=0;bool ok=inside&&core.place(id,x,y,&out);e->ReleaseStringUTFChars(s,id);return ok?(jint)out:0;}
-extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_move(JNIEnv*,jclass,jint id,jint x,jint y){for(const auto& p:core.parts())if(p.instanceId==(uint32_t)id){const PartDef* d=core.getDefinition(p.definitionId);int w=d?(p.rotation%2?d->height:d->width):0,h=d?(p.rotation%2?d->width:d->height):0;if(!d||x<0||y<0||x+w>BUILD_W||y+h>BUILD_H)return JNI_FALSE;return core.movePart((uint32_t)id,x,y)?JNI_TRUE:JNI_FALSE;}return JNI_FALSE;}
+extern "C" JNIEXPORT jint JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_place(JNIEnv* e,jclass,jstring s,jint x,jint y){const char* id=e->GetStringUTFChars(s,0);const PartDef* d=core.getDefinition(id);bool inside=d&&x>=0&&y>=0&&x+d->width<=BUILD_W*SUB&&y+d->height<=BUILD_H*SUB;uint32_t out=0;bool ok=inside&&core.place(id,x,y,&out);e->ReleaseStringUTFChars(s,id);return ok?(jint)out:0;}
+extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_move(JNIEnv*,jclass,jint id,jint x,jint y){for(const auto& p:core.parts())if(p.instanceId==(uint32_t)id){const PartDef* d=core.getDefinition(p.definitionId);int w=d?(p.rotation%2?d->height:d->width):0,h=d?(p.rotation%2?d->width:d->height):0;if(!d||x<0||y<0||x+w>BUILD_W*SUB||y+h>BUILD_H*SUB)return JNI_FALSE;return core.movePart((uint32_t)id,x,y)?JNI_TRUE:JNI_FALSE;}return JNI_FALSE;}
 extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_rotate(JNIEnv*,jclass,jint id,jint r){for(const auto& p:core.parts())if(p.instanceId==(uint32_t)id){const PartDef* d=core.getDefinition(p.definitionId);if(!d)return JNI_FALSE;int rot=((p.rotation+r)%4+4)%4,w=(rot%2?d->height:d->width),h=(rot%2?d->width:d->height);if(p.x<0||p.y<0||p.x+w>BUILD_W||p.y+h>BUILD_H)return JNI_FALSE;return core.rotatePart((uint32_t)id,r)?JNI_TRUE:JNI_FALSE;}return JNI_FALSE;}
 extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_remove(JNIEnv*,jclass,jint id){bool ok=core.removePart((uint32_t)id);if(ok&&selectedId==(uint32_t)id)selectedId=0;return ok?JNI_TRUE:JNI_FALSE;}
 extern "C" JNIEXPORT jstring JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_stats(JNIEnv* e,jclass){BuildStats s=core.stats();char b[220];std::snprintf(b,sizeof(b),R"({"mass":%.2f,"centerX":%.2f,"centerY":%.2f,"parts":%d,"groups":%d,"joints":%d})",s.totalMass,s.centerX,s.centerY,s.partCount,s.connectedGroups,s.jointCount);return e->NewStringUTF(b);}
