@@ -21,6 +21,9 @@ public final class BuildRoomActivity extends Activity {
  private final int[] downHit={0};
  private float downX,downY;
  private boolean dragged=false;
+ private boolean multiTouch=false;
+ private float lastAngle=0,lastDistance=0,lastMidX=0,lastMidY=0,rotationAccumulator=0;
+ private volatile int selectedPartId=0;
  private final java.util.ArrayList<Runnable> pendingNative=new java.util.ArrayList<>();
 
  @Override public void onCreate(Bundle b){
@@ -32,11 +35,11 @@ public final class BuildRoomActivity extends Activity {
   scroll.addView(catalogue); root.addView(scroll,new LinearLayout.LayoutParams(dp(184),-1));
   LinearLayout work=new LinearLayout(this); work.setOrientation(LinearLayout.VERTICAL);
   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(6,4,6,4);
-  Button rotate=new Button(this); rotate.setText("ROTATE 90°"); rotate.setOnClickListener(v->{canvas.queueEvent(()->{int id=downHit[0];if(id!=0)NativeBuilder.rotate(id,1);});});
-  Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->canvas.queueEvent(()->{if(downHit[0]!=0){NativeBuilder.remove(downHit[0]);downHit[0]=0;}}));
+  Button rotate=new Button(this); rotate.setText("ROTATE 90°"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
+  Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
   bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
-  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a catalogue part, then tap the grid. Drag placed parts to move.");status.setPadding(10,8,10,8);work.addView(status);
+  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Select a part, tap to place, drag to move. Two fingers: twist to rotate, pinch to zoom, move to pan.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
  }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
@@ -61,17 +64,42 @@ public final class BuildRoomActivity extends Activity {
  private final class BuilderView extends GLSurfaceView {
   BuilderView(){super(BuildRoomActivity.this);setEGLContextClientVersion(2);setRenderer(new R());setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);}
   @Override public boolean onTouchEvent(MotionEvent e){
-   if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;return true;}
-   if(e.getAction()==MotionEvent.ACTION_MOVE){if(Math.abs(e.getX()-downX)+Math.abs(e.getY()-downY)>dp(8))dragged=true;return true;}
-   if(e.getAction()==MotionEvent.ACTION_UP){final float x=e.getX(),y=e.getY();final float startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;queueEvent(()->{
-    // Resolve the initial hit on the GL thread immediately before acting. Reading
-    // downHit on the UI thread here could race the queued ACTION_DOWN hit-test.
-    int hit=NativeBuilder.hitTest(startX,startY);
-    int[] cell=NativeBuilder.screenToGrid(x,y);
-    if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;}
-    else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0)downHit[0]=id;}
-    String info=NativeBuilder.stats();status.post(()->status.setText(info));
-   });return true;}
+   int action=e.getActionMasked();
+   if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;return true;}
+   if(action==MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount()>=2){
+    multiTouch=true;rotationAccumulator=0;lastAngle=(float)Math.atan2(e.getY(1)-e.getY(0),e.getX(1)-e.getX(0));
+    float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);lastDistance=(float)Math.sqrt(dx*dx+dy*dy);
+    lastMidX=(e.getX(0)+e.getX(1))*.5f;lastMidY=(e.getY(0)+e.getY(1))*.5f;return true;
+   }
+   if(action==MotionEvent.ACTION_MOVE){
+    if(multiTouch&&e.getPointerCount()>=2){
+     float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);
+     float dist=(float)Math.sqrt(dx*dx+dy*dy),angle=(float)Math.atan2(dy,dx);
+     float midX=(e.getX(0)+e.getX(1))*.5f,midY=(e.getY(0)+e.getY(1))*.5f;
+     float twist=angle-lastAngle;while(twist>(float)Math.PI)twist-=(float)(2*Math.PI);while(twist<-(float)Math.PI)twist+=(float)(2*Math.PI);
+     rotationAccumulator+=twist;
+     final int turns=(int)(rotationAccumulator/((float)Math.PI/4.0f));
+     if(turns!=0){rotationAccumulator-=turns*((float)Math.PI/4.0f);final int target=selectedPartId;if(target!=0)queueEvent(()->NativeBuilder.rotate(target,turns));}
+     final float panDx=midX-lastMidX,panDy=midY-lastMidY;
+     final float zoomFactor=lastDistance>1.0f?dist/lastDistance:1.0f;
+     queueEvent(()->NativeBuilder.gestureTransform(panDx,panDy,zoomFactor));
+     lastAngle=angle;lastDistance=dist;lastMidX=midX;lastMidY=midY;return true;
+    }
+    if(!multiTouch&&Math.abs(e.getX()-downX)+Math.abs(e.getY()-downY)>dp(8))dragged=true;
+    return true;
+   }
+   if(action==MotionEvent.ACTION_POINTER_UP){multiTouch=true;return true;}
+   if(action==MotionEvent.ACTION_UP){
+    if(multiTouch){multiTouch=false;return true;}
+    final float x=e.getX(),y=e.getY(),startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;
+    queueEvent(()->{
+     int hit=NativeBuilder.hitTest(startX,startY);
+     int[] cell=NativeBuilder.screenToGrid(x,y);
+     if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;selectedPartId=hit;}
+     else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0){downHit[0]=id;selectedPartId=id;}}
+     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  two-finger twist/pinch enabled"));
+    });return true;
+   }
    return true;
   }
  }
