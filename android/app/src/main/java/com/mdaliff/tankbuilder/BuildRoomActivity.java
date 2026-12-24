@@ -28,8 +28,8 @@ public final class BuildRoomActivity extends Activity {
 
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
-  LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.HORIZONTAL); root.setBackgroundColor(Color.rgb(12,19,28));
-  ScrollView scroll=new ScrollView(this); LinearLayout catalogue=new LinearLayout(this); catalogue.setOrientation(LinearLayout.VERTICAL); catalogue.setPadding(8,8,8,8); catalogue.setBackgroundColor(Color.rgb(20,31,44));
+  LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.HORIZONTAL); root.setBackgroundColor(Color.rgb(30,77,116));
+  ScrollView scroll=new ScrollView(this); LinearLayout catalogue=new LinearLayout(this); catalogue.setOrientation(LinearLayout.VERTICAL); catalogue.setPadding(8,8,8,8); catalogue.setBackgroundColor(Color.rgb(42,64,82));
   TextView head=new TextView(this); head.setText("PART CATALOGUE"); head.setTextColor(Color.WHITE); head.setTextSize(16); head.setPadding(8,10,8,12); catalogue.addView(head);
   loadCatalogue(catalogue);
   scroll.addView(catalogue); root.addView(scroll,new LinearLayout.LayoutParams(dp(184),-1));
@@ -120,8 +120,8 @@ public final class BuildRoomActivity extends Activity {
      float midX=(e.getX(0)+e.getX(1))*.5f,midY=(e.getY(0)+e.getY(1))*.5f;
      float twist=angle-lastAngle;while(twist>(float)Math.PI)twist-=(float)(2*Math.PI);while(twist<-(float)Math.PI)twist+=(float)(2*Math.PI);
      rotationAccumulator+=twist;
-     final int turns=(int)(rotationAccumulator/((float)Math.PI/4.0f));
-     if(turns!=0){rotationAccumulator-=turns*((float)Math.PI/4.0f);final int target=selectedPartId;if(target!=0)queueEvent(()->NativeBuilder.rotate(target,turns));}
+     final int turns=(int)(rotationAccumulator/((float)Math.PI/2.0f));
+     if(turns!=0){rotationAccumulator-=turns*((float)Math.PI/2.0f);final int target=selectedPartId;if(target!=0)queueEvent(()->NativeBuilder.rotate(target,turns));}
      // Two-finger twist manipulates the selected part only. The build room itself stays fixed.
      lastAngle=angle;lastDistance=dist;lastMidX=midX;lastMidY=midY;return true;
     }
