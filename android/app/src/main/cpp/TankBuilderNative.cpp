@@ -31,42 +31,79 @@ static void rectWorld(float x,float y,float w,float h,float r,float g,float b){f
 static void circleWorld(float cx,float cy,float radius,float r,float g,float b,bool filled=false){std::vector<GLfloat> v;const int n=20;if(filled){float px,py;clip(cx,cy,&px,&py);v.push_back(px);v.push_back(py);}for(int i=0;i<=n;++i){float a=6.2831853f*(float)i/(float)n;float x=cx+cosf(a)*radius,y=cy+sinf(a)*radius,px,py;clip(x,y,&px,&py);v.push_back(px);v.push_back(py);}draw(v,filled?GL_TRIANGLE_FAN:GL_LINE_STRIP,r,g,b);}
 static void drawPart(const PlacedPart& p,const PartDef& d,float t){
  const float x=p.x*CELL,y=p.y*CELL,w=(p.rotation%2?d.height:d.width)*CELL,h=(p.rotation%2?d.width:d.height)*CELL;
- const std::string& id=p.definitionId;
- float cr=.20f,cg=.48f,cb=.68f;
- if(id.find("white")!=std::string::npos){cr=.82f;cg=.86f;cb=.89f;}
- else if(id.find("yellow")!=std::string::npos){cr=.92f;cg=.68f;cb=.12f;}
- else if(id.find("armour")!=std::string::npos||id.find("armor")!=std::string::npos){cr=.52f;cg=.59f;cb=.65f;}
- else if(id.find("spring")!=std::string::npos){cr=.76f;cg=.78f;cb=.82f;}
- else if(id.find("engine")!=std::string::npos){cr=.76f;cg=.32f;cb=.16f;}
- else if(id.find("wheel")!=std::string::npos||id.find("track")!=std::string::npos){cr=.22f;cg=.25f;cb=.29f;}
- rectWorld(x+3,y+3,w-6,h-6,cr,cg,cb);
- std::vector<GLfloat> outline;float ax,ay,bx,by;clip(x+3,y+3,&ax,&ay);clip(x+w-3,y+h-3,&bx,&by);
- outline={ax,ay,bx,ay,bx,by,ax,by,ax,ay};draw(outline,GL_LINE_STRIP,p.instanceId==selectedId?1.0f:.78f,p.instanceId==selectedId?.78f:.86f,p.instanceId==selectedId?.25f:.94f);
- const float cx=x+w*.5f,cy=y+h*.5f;
- if(id=="rotating_pivot"){
-  circleWorld(cx,cy,CELL*.29f,.12f,.16f,.20f,true);
-  circleWorld(cx,cy,CELL*.24f,.96f,.72f,.20f,false);
-  circleWorld(cx,cy,CELL*.10f,.95f,.82f,.40f,true);
-  float a=sinf(t*1.25f)*.72f;
-  lineWorld(cx,cy,cx+cosf(a)*CELL*.34f,cy+sinf(a)*CELL*.34f,1.0f,.78f,.24f);
-  circleWorld(cx+cosf(a)*CELL*.34f,cy+sinf(a)*CELL*.34f,CELL*.055f,1.0f,.84f,.40f,true);
- } else if(id.find("spring")!=std::string::npos){
-  float squeeze=1.0f+.12f*sinf(t*3.0f);float left=cx-CELL*.25f,right=cx+CELL*.25f,top=cy-CELL*.27f*squeeze,bottom=cy+CELL*.27f*squeeze;
-  lineWorld(left,top,right,top,.88f,.91f,.96f);
-  float px=left,py=top;for(int i=1;i<=8;i++){float nx=left+(right-left)*(float)i/8.0f,ny=(i%2?bottom:top);lineWorld(px,py,nx,ny,.92f,.94f,.98f);px=nx;py=ny;}lineWorld(left,bottom,right,bottom,.88f,.91f,.96f);
+ const std::string& id=p.definitionId; const float cx=x+w*.5f,cy=y+h*.5f;
+ const bool selected=p.instanceId==selectedId;
+ // Soft contact shadow and layered silhouette; avoid the old generic square tile.
+ rectWorld(x+7,y+h-5,w-14,5,.025f,.035f,.05f);
+ if(id.find("track")!=std::string::npos){
+  float rad=fminf(w,h)*.34f;
+  // Continuous rubber/steel belt with tread pads and exposed rollers.
+  circleWorld(cx,cy,fminf(w,h)*.43f,.055f,.065f,.078f,true);
+  circleWorld(cx,cy,fminf(w,h)*.34f,.31f,.35f,.39f,true);
+  circleWorld(cx,cy,fminf(w,h)*.27f,.10f,.13f,.16f,true);
+  int pads= id.find("wide")!=std::string::npos?14:11;
+  for(int i=0;i<pads;i++){float a=6.2831853f*i/pads+t*.12f;float px=cx+cosf(a)*rad,py=cy+sinf(a)*rad;circleWorld(px,py,3.0f,.62f,.67f,.71f,true);}
+  for(int i=0;i<3;i++){float px=x+w*(.25f+i*.25f);circleWorld(px,cy,fminf(w,h)*.16f,.12f,.15f,.18f,true);circleWorld(px,cy,fminf(w,h)*.095f,.66f,.70f,.73f,false);}
  } else if(id.find("wheel")!=std::string::npos){
-  float rad=fminf(w,h)*.34f;circleWorld(cx,cy,rad,.08f,.10f,.12f,true);circleWorld(cx,cy,rad*.72f,.65f,.70f,.74f,false);
-  float a=t*1.8f;for(int i=0;i<6;i++){float q=a+i*1.04719755f;lineWorld(cx,cy,cx+cosf(q)*rad*.65f,cy+sinf(q)*rad*.65f,.82f,.85f,.88f);}circleWorld(cx,cy,rad*.16f,.16f,.19f,.22f,true);
- } else if(id.find("engine")!=std::string::npos){
-  for(int i=0;i<3;i++){float fx=x+w*(.28f+i*.22f);lineWorld(fx,y+h*.22f,fx,y+h*.78f,.98f,.60f,.28f);}
-  float pulse=.5f+.5f*sinf(t*4.0f);circleWorld(cx,cy,CELL*(.06f+.035f*pulse),1.0f,.48f,.15f,true);
- } else if(id.find("track")!=std::string::npos){
-  for(int i=1;i<6;i++){float tx=x+w*i/6.0f;lineWorld(tx,y+h*.18f,tx,y+h*.82f,.48f,.53f,.58f);}
- } else if(id.find("frame")!=std::string::npos||id.find("hull")!=std::string::npos){
-  lineWorld(x+w*.18f,y+h*.25f,x+w*.82f,y+h*.25f,.75f,.84f,.91f);
-  lineWorld(x+w*.18f,y+h*.75f,x+w*.82f,y+h*.75f,.75f,.84f,.91f);
+  float r=fminf(w,h)*.43f;
+  circleWorld(cx,cy,r,.035f,.045f,.055f,true);circleWorld(cx,cy,r*.84f,.24f,.28f,.32f,true);
+  circleWorld(cx,cy,r*.66f,.09f,.12f,.15f,true);circleWorld(cx,cy,r*.54f,.48f,.53f,.57f,false);
+  for(int i=0;i<8;i++){float a=t*1.25f+i*.785398f;float ox=cx+cosf(a)*r*.39f,oy=cy+sinf(a)*r*.39f;circleWorld(ox,oy,2.2f,.82f,.86f,.89f,true);}
+  circleWorld(cx,cy,r*.18f,.76f,.80f,.84f,true);circleWorld(cx,cy,r*.09f,.12f,.15f,.18f,true);
+ } else if(id.find("spring")!=std::string::npos||id.find("suspension")!=std::string::npos){
+  float squeeze=1.0f+.10f*sinf(t*3.1f),left=cx-w*.27f,right=cx+w*.27f,top=cy-h*.28f*squeeze,bottom=cy+h*.28f*squeeze;
+  rectWorld(cx-w*.32f,top-4,w*.64f,5,.38f,.43f,.48f);rectWorld(cx-w*.32f,bottom,w*.64f,5,.38f,.43f,.48f);
+  float px=left,py=top;for(int i=1;i<=12;i++){float nx=left+(right-left)*i/12.0f,ny=(i%2?bottom:top);lineWorld(px,py,nx,ny,.78f,.84f,.89f);lineWorld(px+1,py+1,nx+1,ny+1,.25f,.31f,.37f);px=nx;py=ny;}
+  circleWorld(cx,cy,4,.95f,.72f,.25f,true);
+ } else if(id.find("engine")!=std::string::npos||id.find("battery")!=std::string::npos){
+  rectWorld(x+w*.12f,y+h*.18f,w*.76f,h*.64f,.12f,.17f,.22f);
+  rectWorld(x+w*.18f,y+h*.23f,w*.64f,h*.54f,id.find("battery")!=std::string::npos?.18f:.42f,id.find("battery")!=std::string::npos?.48f:.22f,id.find("battery")!=std::string::npos?.58f:.14f);
+  for(int i=0;i<4;i++){float fx=x+w*(.25f+i*.16f);lineWorld(fx,y+h*.30f,fx,y+h*.68f,.72f,.78f,.82f);}
+  float pulse=.5f+.5f*sinf(t*4.0f);circleWorld(cx,cy,CELL*(.055f+.035f*pulse),1.0f,.52f,.18f,true);
+  circleWorld(x+w*.22f,y+h*.28f,2.3f,.88f,.91f,.94f,true);circleWorld(x+w*.78f,y+h*.72f,2.3f,.88f,.91f,.94f,true);
+ } else if(id.find("armour")!=std::string::npos||id.find("armor")!=std::string::npos||id.find("hull")!=std::string::npos){
+  // Bevelled armour plate with inset panel and rivets.
+  std::vector<GLfloat> poly;float pts[8]={x+w*.12f,y+h*.08f,x+w*.88f,y+h*.08f,x+w*.96f,y+h*.22f,x+w*.88f,y+h*.92f};
+  for(int i=0;i<4;i++){float px,py;clip(pts[i*2],pts[i*2+1],&px,&py);poly.push_back(px);poly.push_back(py);}
+  draw(poly,GL_TRIANGLE_FAN,.34f,.41f,.49f);
+  lineWorld(x+w*.18f,y+h*.22f,x+w*.82f,y+h*.22f,.78f,.84f,.89f);
+  lineWorld(x+w*.18f,y+h*.78f,x+w*.82f,y+h*.78f,.20f,.25f,.31f);
+  for(int i=0;i<4;i++)circleWorld(x+w*(.22f+i*.19f),cy,2.4f,.91f,.75f,.34f,true);
+ } else if(id.find("frame")!=std::string::npos||id.find("modular")!=std::string::npos){
+  // Open structural beam: no filled box, only rails, cross braces and fasteners.
+  float thick=fmaxf(4.0f,fminf(w,h)*.12f);
+  rectWorld(x+3,y+3,w-6,thick,.20f,.31f,.40f);rectWorld(x+3,y+h-thick-3,w-6,thick,.20f,.31f,.40f);
+  rectWorld(x+3,y+3,thick,h-6,.30f,.42f,.52f);rectWorld(x+w-thick-3,y+3,thick,h-6,.30f,.42f,.52f);
+  lineWorld(x+thick,y+thick,x+w-thick,y+h-thick,.66f,.75f,.82f);
+  lineWorld(x+w-thick,y+thick,x+thick,y+h-thick,.66f,.75f,.82f);
+  for(int i=0;i<4;i++)circleWorld(x+w*(.18f+i*.21f),cy,2.0f,.94f,.72f,.27f,true);
+ } else if(id=="rotating_pivot"){
+  circleWorld(cx,cy,CELL*.34f,.07f,.10f,.13f,true);circleWorld(cx,cy,CELL*.28f,.83f,.65f,.19f,true);
+  circleWorld(cx,cy,CELL*.21f,.17f,.20f,.23f,true);circleWorld(cx,cy,CELL*.12f,.93f,.78f,.30f,true);
+  float a=t*1.35f;lineWorld(cx,cy,cx+cosf(a)*CELL*.36f,cy+sinf(a)*CELL*.36f,1.0f,.84f,.30f);
+  circleWorld(cx+cosf(a)*CELL*.36f,cy+sinf(a)*CELL*.36f,4.0f,1.0f,.90f,.45f,true);
+  for(int i=0;i<6;i++){float q=i*1.0472f;circleWorld(cx+cosf(q)*CELL*.25f,cy+sinf(q)*CELL*.25f,2.0f,.95f,.85f,.47f,true);}
+ } else if(id.find("light")!=std::string::npos||id.find("neon")!=std::string::npos){
+  float pulse=.65f+.35f*sinf(t*3.8f);circleWorld(cx,cy,fminf(w,h)*.31f,.18f,.52f,.80f,true);circleWorld(cx,cy,fminf(w,h)*.22f,.32f,.78f,1.0f,true);circleWorld(cx,cy,fminf(w,h)*.12f,pulse,pulse,1.0f,true);
+ } else {
+  // Decorative module: layered capsule, edge rails and animated status lamp.
+  rectWorld(x+w*.12f,y+h*.22f,w*.76f,h*.56f,.16f,.25f,.34f);
+  rectWorld(x+w*.18f,y+h*.28f,w*.64f,h*.44f,.33f,.47f,.58f);
+  lineWorld(x+w*.22f,y+h*.36f,x+w*.78f,y+h*.36f,.82f,.89f,.93f);
+  float pulse=.5f+.5f*sinf(t*2.8f);circleWorld(cx,cy+h*.12f,2.5f,1.0f,.55f+.35f*pulse,.20f,true);
  }
+ // Socket ports are always visible and align with the actual part definition.
+ for(const auto& s:d.sockets){
+  int sw=d.width,sh=d.height;int sx=s.x,sy=s.y;
+  for(int k=0;k<(p.rotation%4);k++){int nx=sh-sy,ny=sx;sx=nx;sy=ny;int tmp=sw;sw=sh;sh=tmp;}
+  float px=x+sx*CELL,py=y+sy*CELL;
+  circleWorld(px,py,6.0f,.025f,.045f,.065f,true);
+  circleWorld(px,py,3.4f,.98f,.76f,.18f,true);
+  circleWorld(px,py,1.4f,.12f,.18f,.22f,true);
+ }
+ if(selected){circleWorld(cx,cy,3.2f,.35f,.95f,1.0f,true);}
 }
+
 
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){init();glClearColor(.055f,.075f,.10f,1);}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceChanged(JNIEnv*,jclass,jint w,jint h){viewW=w>0?w:1;viewH=h>0?h:1;glViewport(0,0,viewW,viewH);}
@@ -77,7 +114,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_ren
  for(int y=gy0;y<=gy1;y++){float a,b,c,d;clip(gx0*CELL,y*CELL,&a,&b);clip(gx1*CELL,y*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
  draw(grid,GL_LINES,.15f,.20f,.26f);
  float t=nowSeconds();
- for(const auto& j:core.joints()){float x,y;clip(j.position.x*CELL,j.position.y*CELL,&x,&y);circleWorld(j.position.x*CELL,j.position.y*CELL,5.5f/zoom,.18f,.94f,.72f,true);}
+ for(const auto& j:core.joints()){float wx=j.position.x*CELL,wy=j.position.y*CELL;circleWorld(wx,wy,9.0f/zoom,.015f,.035f,.05f,true);circleWorld(wx,wy,6.8f/zoom,1.0f,.72f,.12f,true);circleWorld(wx,wy,3.2f/zoom,.10f,.20f,.25f,true);circleWorld(wx,wy,1.4f/zoom,1.0f,.93f,.58f,true);}
  for(const auto& p:core.parts()){const PartDef* d=core.getDefinition(p.definitionId);if(d)drawPart(p,*d,t);}
 }
 extern "C" JNIEXPORT jint JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_hitTest(JNIEnv*,jclass,jfloat sx,jfloat sy){
