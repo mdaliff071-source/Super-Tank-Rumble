@@ -20,12 +20,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Locate Android SDK
-        run: echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" >> $GITHUB_ENV
+      - name: Locate Android SDK tools
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_ROOT" /usr/local/lib/android -type f -name sdkmanager 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found in Android SDK installation"
+            exit 1
+          fi
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "Found sdkmanager: $SDKMANAGER"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2'
       - name: Install ARMv7 NDK and CMake
-        run: sdkmanager "ndk;25.2.9519653" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
+        run: sdkmanager --install "ndk;25.2.9519653" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
       - name: Compile debug app (CI validation only)
         run: gradle -p android assembleDebug --no-daemon
