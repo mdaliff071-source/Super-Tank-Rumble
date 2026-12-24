@@ -61,12 +61,15 @@ public final class BuildRoomActivity extends Activity {
  private final class BuilderView extends GLSurfaceView {
   BuilderView(){super(BuildRoomActivity.this);setEGLContextClientVersion(2);setRenderer(new R());setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);}
   @Override public boolean onTouchEvent(MotionEvent e){
-   if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;queueEvent(()->downHit[0]=NativeBuilder.hitTest(downX,downY));return true;}
+   if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;return true;}
    if(e.getAction()==MotionEvent.ACTION_MOVE){if(Math.abs(e.getX()-downX)+Math.abs(e.getY()-downY)>dp(8))dragged=true;return true;}
-   if(e.getAction()==MotionEvent.ACTION_UP){final float x=e.getX(),y=e.getY();final boolean moved=dragged;final int hit=downHit[0];queueEvent(()->{
+   if(e.getAction()==MotionEvent.ACTION_UP){final float x=e.getX(),y=e.getY();final float startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;queueEvent(()->{
+    // Resolve the initial hit on the GL thread immediately before acting. Reading
+    // downHit on the UI thread here could race the queued ACTION_DOWN hit-test.
+    int hit=NativeBuilder.hitTest(startX,startY);
     int[] cell=NativeBuilder.screenToGrid(x,y);
     if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;}
-    else {int id=NativeBuilder.place(selectedId,cell[0],cell[1]);if(id!=0)downHit[0]=id;}
+    else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0)downHit[0]=id;}
     String info=NativeBuilder.stats();status.post(()->status.setText(info));
    });return true;}
    return true;
