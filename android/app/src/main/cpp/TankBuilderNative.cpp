@@ -2,6 +2,7 @@
 #include <GLES2/gl2.h>
 #include <android/log.h>
 #include <cmath>
+#include <cstdio>
 #include <ctime>
 #include <vector>
 #include <string>
@@ -103,7 +104,7 @@ static void drawPart3D(const PlacedPart&p,const PartDef&d,const Mat&vp,float t){
  else if(armour){float hh=baseH*1.5f;box(vp,x+2,y+2,z,w-4,h-4,hh,.28f,.36f,.44f);box(vp,x+6,y+6,z+hh,w-12,h-12,3,.47f,.56f,.63f);box(vp,x+w*.16f,y+h*.18f,z+hh+3,w*.68f,3,2,.72f,.79f,.82f);for(int i=0;i<4;i++)cylinderZ(x+w*(.18f+i*.21f),y+h*.5f,z+hh+3,2.2f,2,8);submit(vp,.83f,.69f,.34f);}
  else if(id.find("spring")!=std::string::npos||id.find("suspension")!=std::string::npos){box(vp,x+w*.12f,y+h*.42f,z,w*.76f,h*.16f,5,.28f,.33f,.37f);for(int i=0;i<8;i++)box(vp,x+w*(.18f+i*.085f),y+h*(i%2?.30f:.52f),z+5,w*.08f,h*.18f,5,.72f,.78f,.81f);}
  else if(id.find("engine")!=std::string::npos||id.find("motor")!=std::string::npos||id.find("battery")!=std::string::npos||id.find("generator")!=std::string::npos||id.find("fuel_tank")!=std::string::npos||id.find("power_core")!=std::string::npos){float hh=baseH*1.5f;box(vp,x+3,y+3,z,w-6,h-6,hh,.13f,.19f,.24f);box(vp,x+7,y+7,z+hh,w-14,h-14,5,id.find("battery")!=std::string::npos?.16f:.43f,id.find("battery")!=std::string::npos?.49f:.25f,id.find("battery")!=std::string::npos?.60f:.16f);for(int i=0;i<5;i++)box(vp,x+w*(.18f+i*.14f),y+h*.18f,z+hh+5,3,h*.64f,3,.72f,.79f,.82f);if(id.find("motor")!=std::string::npos)ringWheel(vp,x+w*.5f,y+h*.5f,z+hh+10,std::min(w,h)*.20f,5,.60f,.68f,.72f);}
- else if(id.find("fan")!=std::string::npos){cylinderZ(x+w*.5f,y+h*.5f,z,w*.24f,baseH,.14f);submit(vp,.12f,.20f,.25f);for(int i=0;i<5;i++){float a=t*1.2f+i*2*PI/5;box(vp,x+w*.5f+cosf(a)*w*.16f-3,y+h*.5f+sinf(a)*h*.16f-8,z+baseH,6,16,3,.58f,.72f,.77f);}cylinderZ(x+w*.5f,y+h*.5f,z+baseH,w*.07f,4,12);submit(vp,.85f,.89f,.91f);}
+ else if(id.find("fan")!=std::string::npos){cylinderZ(x+w*.5f,y+h*.5f,z,w*.24f,baseH,16);submit(vp,.12f,.20f,.25f);for(int i=0;i<5;i++){float a=t*1.2f+i*2*PI/5;box(vp,x+w*.5f+cosf(a)*w*.16f-3,y+h*.5f+sinf(a)*h*.16f-8,z+baseH,6,16,3,.58f,.72f,.77f);}cylinderZ(x+w*.5f,y+h*.5f,z+baseH,w*.07f,4,12);submit(vp,.85f,.89f,.91f);}
  else if(id.find("radar")!=std::string::npos||id.find("antenna")!=std::string::npos||id.find("scanner")!=std::string::npos){box(vp,x+w*.40f,y+h*.40f,z,w*.20f,h*.20f,baseH,.22f,.31f,.38f);box(vp,x+w*.48f,y+h*.48f,z+baseH,w*.04f,h*.04f,28,.72f,.78f,.81f);float a=t*.9f;cylinderZ(x+w*.5f,y+h*.5f,z+baseH+26,5,3,12);submit(vp,.30f,.86f,.92f);box(vp,x+w*.5f+cosf(a)*w*.25f-2,y+h*.5f+sinf(a)*h*.25f-2,z+baseH+28,4,4,3,.34f,.92f,.98f);}
  else if(id.find("flag")!=std::string::npos){box(vp,x+w*.46f,y+h*.46f,z,w*.06f,h*.06f,baseH+24,.65f,.70f,.73f);box(vp,x+w*.50f,y+h*.48f,z+baseH+16,w*.42f,h*.06f,10,.82f,.22f,.18f);}
  else if(id.find("light")!=std::string::npos||id.find("neon")!=std::string::npos){cylinderZ(x+w*.5f,y+h*.5f,z,w*.28f,baseH,16);submit(vp,.10f,.35f,.48f);cylinderZ(x+w*.5f,y+h*.5f,z+baseH,w*.19f,4,16);submit(vp,.34f,.82f,1.0f);}
