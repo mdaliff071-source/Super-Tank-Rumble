@@ -1,0 +1,2795 @@
+{
+  "version": 2,
+  "coordinateSystem": "integer grid; sockets are on outer boundaries and connect only at matching world coordinates with opposing directions",
+  "rarities": [
+    "Common",
+    "Uncommon",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic"
+  ],
+  "categories": [
+    {
+      "id": "frame",
+      "title": "Frame",
+      "items": [
+        {
+          "id": "small_frame",
+          "name": "Small Frame",
+          "rarity": "Common",
+          "mass": 0.6,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "small_frame"
+        },
+        {
+          "id": "medium_frame",
+          "name": "Medium Frame",
+          "rarity": "Uncommon",
+          "mass": 2.21,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "medium_frame"
+        },
+        {
+          "id": "heavy_frame",
+          "name": "Heavy Frame",
+          "rarity": "Rare",
+          "mass": 3.82,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "heavy_frame"
+        },
+        {
+          "id": "long_frame",
+          "name": "Long Frame",
+          "rarity": "Epic",
+          "mass": 1.52,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "long_frame"
+        },
+        {
+          "id": "wide_frame",
+          "name": "Wide Frame",
+          "rarity": "Legendary",
+          "mass": 3.13,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "wide_frame"
+        },
+        {
+          "id": "reinforced_frame",
+          "name": "Reinforced Frame",
+          "rarity": "Mythic",
+          "mass": 0.83,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "reinforced_frame"
+        },
+        {
+          "id": "armoured_hull",
+          "name": "Armoured Hull",
+          "rarity": "Common",
+          "mass": 2.44,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "armoured_hull"
+        },
+        {
+          "id": "double_deck_frame",
+          "name": "Double Deck Frame",
+          "rarity": "Uncommon",
+          "mass": 4.05,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "double_deck_frame"
+        },
+        {
+          "id": "modular_frame",
+          "name": "Modular Frame",
+          "rarity": "Rare",
+          "mass": 1.75,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "modular_frame"
+        },
+        {
+          "id": "lightweight_frame",
+          "name": "Lightweight Frame",
+          "rarity": "Epic",
+          "mass": 3.36,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "lightweight_frame"
+        }
+      ]
+    },
+    {
+      "id": "movement",
+      "title": "Movement",
+      "items": [
+        {
+          "id": "rubber_track",
+          "name": "Rubber Track",
+          "rarity": "Uncommon",
+          "mass": 1.29,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "rubber_track"
+        },
+        {
+          "id": "steel_track",
+          "name": "Steel Track",
+          "rarity": "Rare",
+          "mass": 2.9,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "steel_track"
+        },
+        {
+          "id": "wide_track",
+          "name": "Wide Track",
+          "rarity": "Epic",
+          "mass": 0.6,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "wide_track"
+        },
+        {
+          "id": "small_wheel",
+          "name": "Small Wheel",
+          "rarity": "Legendary",
+          "mass": 2.21,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "small_wheel"
+        },
+        {
+          "id": "large_wheel",
+          "name": "Large Wheel",
+          "rarity": "Mythic",
+          "mass": 3.82,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "large_wheel"
+        },
+        {
+          "id": "double_wheel_assembly",
+          "name": "Double Wheel Assembly",
+          "rarity": "Common",
+          "mass": 1.52,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "double_wheel_assembly"
+        },
+        {
+          "id": "suspension_spring",
+          "name": "Suspension Spring",
+          "rarity": "Uncommon",
+          "mass": 3.13,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "suspension_spring"
+        },
+        {
+          "id": "shock_absorber",
+          "name": "Shock Absorber",
+          "rarity": "Rare",
+          "mass": 0.83,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "shock_absorber"
+        },
+        {
+          "id": "drive_sprocket",
+          "name": "Drive Sprocket",
+          "rarity": "Epic",
+          "mass": 2.44,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "drive_sprocket"
+        },
+        {
+          "id": "idler_wheel",
+          "name": "Idler Wheel",
+          "rarity": "Legendary",
+          "mass": 4.05,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "idler_wheel"
+        },
+        {
+          "id": "stabilizer",
+          "name": "Stabilizer",
+          "rarity": "Mythic",
+          "mass": 1.75,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "stabilizer"
+        },
+        {
+          "id": "booster_wheel",
+          "name": "Booster Wheel",
+          "rarity": "Common",
+          "mass": 3.36,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "booster_wheel"
+        }
+      ]
+    },
+    {
+      "id": "weapons",
+      "title": "Weapons",
+      "items": [
+        {
+          "id": "small_cannon",
+          "name": "Small Cannon",
+          "rarity": "Rare",
+          "mass": 1.98,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "small_cannon"
+        },
+        {
+          "id": "heavy_cannon",
+          "name": "Heavy Cannon",
+          "rarity": "Epic",
+          "mass": 3.59,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "heavy_cannon"
+        },
+        {
+          "id": "double_cannon",
+          "name": "Double Cannon",
+          "rarity": "Legendary",
+          "mass": 1.29,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "double_cannon"
+        },
+        {
+          "id": "laser_turret",
+          "name": "Laser Turret",
+          "rarity": "Mythic",
+          "mass": 2.9,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "laser_turret"
+        },
+        {
+          "id": "plasma_turret",
+          "name": "Plasma Turret",
+          "rarity": "Common",
+          "mass": 0.6,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "plasma_turret"
+        },
+        {
+          "id": "rocket_launcher",
+          "name": "Rocket Launcher",
+          "rarity": "Uncommon",
+          "mass": 2.21,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "rocket_launcher"
+        },
+        {
+          "id": "mortar",
+          "name": "Mortar",
+          "rarity": "Rare",
+          "mass": 3.82,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "mortar"
+        },
+        {
+          "id": "electric_blaster",
+          "name": "Electric Blaster",
+          "rarity": "Epic",
+          "mass": 1.52,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "electric_blaster"
+        },
+        {
+          "id": "pulse_cannon",
+          "name": "Pulse Cannon",
+          "rarity": "Legendary",
+          "mass": 3.13,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "pulse_cannon"
+        },
+        {
+          "id": "rapid_fire_turret",
+          "name": "Rapid-fire Turret",
+          "rarity": "Mythic",
+          "mass": 0.83,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "rapid_fire_turret"
+        },
+        {
+          "id": "energy_cannon",
+          "name": "Energy Cannon",
+          "rarity": "Common",
+          "mass": 2.44,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "energy_cannon"
+        },
+        {
+          "id": "rotating_turret",
+          "name": "Rotating Turret",
+          "rarity": "Uncommon",
+          "mass": 4.05,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "rotating_turret"
+        }
+      ]
+    },
+    {
+      "id": "armour",
+      "title": "Armour",
+      "items": [
+        {
+          "id": "front_armour",
+          "name": "Front Armour",
+          "rarity": "Epic",
+          "mass": 2.67,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "front_armour"
+        },
+        {
+          "id": "rear_armour",
+          "name": "Rear Armour",
+          "rarity": "Legendary",
+          "mass": 4.28,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "rear_armour"
+        },
+        {
+          "id": "side_armour",
+          "name": "Side Armour",
+          "rarity": "Mythic",
+          "mass": 1.98,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "side_armour"
+        },
+        {
+          "id": "top_armour",
+          "name": "Top Armour",
+          "rarity": "Common",
+          "mass": 3.59,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "top_armour"
+        },
+        {
+          "id": "steel_plate",
+          "name": "Steel Plate",
+          "rarity": "Uncommon",
+          "mass": 1.29,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "steel_plate"
+        },
+        {
+          "id": "titanium_plate",
+          "name": "Titanium Plate",
+          "rarity": "Rare",
+          "mass": 2.9,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "titanium_plate"
+        },
+        {
+          "id": "reinforced_shield",
+          "name": "Reinforced Shield",
+          "rarity": "Epic",
+          "mass": 0.6,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "reinforced_shield"
+        },
+        {
+          "id": "energy_shield",
+          "name": "Energy Shield",
+          "rarity": "Legendary",
+          "mass": 2.21,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "energy_shield"
+        },
+        {
+          "id": "bumper",
+          "name": "Bumper",
+          "rarity": "Mythic",
+          "mass": 3.82,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "bumper"
+        },
+        {
+          "id": "corner_guard",
+          "name": "Corner Guard",
+          "rarity": "Common",
+          "mass": 1.52,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "corner_guard"
+        },
+        {
+          "id": "protective_dome",
+          "name": "Protective Dome",
+          "rarity": "Uncommon",
+          "mass": 3.13,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "protective_dome"
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "title": "Power & Engine",
+      "items": [
+        {
+          "id": "small_engine",
+          "name": "Small Engine",
+          "rarity": "Legendary",
+          "mass": 3.36,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "small_engine"
+        },
+        {
+          "id": "medium_engine",
+          "name": "Medium Engine",
+          "rarity": "Mythic",
+          "mass": 1.06,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "medium_engine"
+        },
+        {
+          "id": "heavy_engine",
+          "name": "Heavy Engine",
+          "rarity": "Common",
+          "mass": 2.67,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "heavy_engine"
+        },
+        {
+          "id": "electric_motor",
+          "name": "Electric Motor",
+          "rarity": "Uncommon",
+          "mass": 4.28,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "electric_motor"
+        },
+        {
+          "id": "turbo_engine",
+          "name": "Turbo Engine",
+          "rarity": "Rare",
+          "mass": 1.98,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "turbo_engine"
+        },
+        {
+          "id": "battery_pack",
+          "name": "Battery Pack",
+          "rarity": "Epic",
+          "mass": 3.59,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "battery_pack"
+        },
+        {
+          "id": "energy_cell",
+          "name": "Energy Cell",
+          "rarity": "Legendary",
+          "mass": 1.29,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "energy_cell"
+        },
+        {
+          "id": "generator",
+          "name": "Generator",
+          "rarity": "Mythic",
+          "mass": 2.9,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "generator"
+        },
+        {
+          "id": "cooling_fan",
+          "name": "Cooling Fan",
+          "rarity": "Common",
+          "mass": 0.6,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "cooling_fan"
+        },
+        {
+          "id": "power_core",
+          "name": "Power Core",
+          "rarity": "Uncommon",
+          "mass": 2.21,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "power_core"
+        },
+        {
+          "id": "fuel_tank",
+          "name": "Fuel Tank",
+          "rarity": "Rare",
+          "mass": 3.82,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "fuel_tank"
+        },
+        {
+          "id": "engine_controller",
+          "name": "Engine Controller",
+          "rarity": "Epic",
+          "mass": 1.52,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "engine_controller"
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "title": "Special Modules",
+      "items": [
+        {
+          "id": "repair_module",
+          "name": "Repair Module",
+          "rarity": "Mythic",
+          "mass": 4.05,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "repair_module"
+        },
+        {
+          "id": "shield_generator",
+          "name": "Shield Generator",
+          "rarity": "Common",
+          "mass": 1.75,
+          "gridWidth": 1,
+          "gridHeight": 2,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 2,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "shield_generator"
+        },
+        {
+          "id": "radar",
+          "name": "Radar",
+          "rarity": "Uncommon",
+          "mass": 3.36,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "radar"
+        },
+        {
+          "id": "scanner",
+          "name": "Scanner",
+          "rarity": "Rare",
+          "mass": 1.06,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "scanner"
+        },
+        {
+          "id": "speed_booster",
+          "name": "Speed Booster",
+          "rarity": "Epic",
+          "mass": 2.67,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "speed_booster"
+        },
+        {
+          "id": "jump_module",
+          "name": "Jump Module",
+          "rarity": "Legendary",
+          "mass": 4.28,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "jump_module"
+        },
+        {
+          "id": "repair_drone",
+          "name": "Repair Drone",
+          "rarity": "Mythic",
+          "mass": 1.98,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "repair_drone"
+        },
+        {
+          "id": "magnetic_pickup",
+          "name": "Magnetic Pickup",
+          "rarity": "Common",
+          "mass": 3.59,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "magnetic_pickup"
+        },
+        {
+          "id": "energy_collector",
+          "name": "Energy Collector",
+          "rarity": "Uncommon",
+          "mass": 1.29,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "energy_collector"
+        },
+        {
+          "id": "auto_balancer",
+          "name": "Auto Balancer",
+          "rarity": "Rare",
+          "mass": 2.9,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "auto_balancer"
+        },
+        {
+          "id": "cooling_system",
+          "name": "Cooling System",
+          "rarity": "Epic",
+          "mass": 0.6,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "cooling_system"
+        },
+        {
+          "id": "stealth_module",
+          "name": "Stealth Module",
+          "rarity": "Legendary",
+          "mass": 2.21,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "stealth_module"
+        }
+      ]
+    },
+    {
+      "id": "decoration",
+      "title": "Decoration",
+      "items": [
+        {
+          "id": "headlights",
+          "name": "Headlights",
+          "rarity": "Common",
+          "mass": 0.83,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "headlights"
+        },
+        {
+          "id": "searchlights",
+          "name": "Searchlights",
+          "rarity": "Uncommon",
+          "mass": 2.44,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "searchlights"
+        },
+        {
+          "id": "warning_lights",
+          "name": "Warning Lights",
+          "rarity": "Rare",
+          "mass": 4.05,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "warning_lights"
+        },
+        {
+          "id": "flags",
+          "name": "Flags",
+          "rarity": "Epic",
+          "mass": 1.75,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "flags"
+        },
+        {
+          "id": "antennas",
+          "name": "Antennas",
+          "rarity": "Legendary",
+          "mass": 3.36,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "antennas"
+        },
+        {
+          "id": "exhaust_pipes",
+          "name": "Exhaust Pipes",
+          "rarity": "Mythic",
+          "mass": 1.06,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "exhaust_pipes"
+        },
+        {
+          "id": "spoilers",
+          "name": "Spoilers",
+          "rarity": "Common",
+          "mass": 2.67,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 2,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "spoilers"
+        },
+        {
+          "id": "decorative_spikes",
+          "name": "Decorative Spikes",
+          "rarity": "Uncommon",
+          "mass": 4.28,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "decorative_spikes"
+        },
+        {
+          "id": "number_plates",
+          "name": "Number Plates",
+          "rarity": "Rare",
+          "mass": 1.98,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "number_plates"
+        },
+        {
+          "id": "emblems",
+          "name": "Emblems",
+          "rarity": "Epic",
+          "mass": 3.59,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "emblems"
+        },
+        {
+          "id": "neon_lights",
+          "name": "Neon Lights",
+          "rarity": "Legendary",
+          "mass": 1.29,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "neon_lights"
+        },
+        {
+          "id": "animated_flames",
+          "name": "Animated Flames",
+          "rarity": "Mythic",
+          "mass": 2.9,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "animated_flames"
+        },
+        {
+          "id": "smoke_exhaust",
+          "name": "Smoke Exhaust",
+          "rarity": "Common",
+          "mass": 0.6,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "smoke_exhaust"
+        },
+        {
+          "id": "paint_patterns",
+          "name": "Paint Patterns",
+          "rarity": "Uncommon",
+          "mass": 2.21,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "left"
+            }
+          ],
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "paint_patterns"
+        }
+      ]
+    }
+  ]
+}
