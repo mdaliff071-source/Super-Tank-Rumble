@@ -21,6 +21,9 @@ public final class BuildRoomActivity extends Activity {
  private final int[] downHit={0};
  private float downX,downY;
  private boolean dragged=false;
+ private boolean hammerMode=false;
+ private long lastHammerTap=0;
+ private float lastHammerX=0,lastHammerY=0;
  private boolean multiTouch=false;
  private float lastAngle=0,lastDistance=0,lastMidX=0,lastMidY=0,rotationAccumulator=0;
  private volatile int selectedPartId=0;
@@ -35,9 +38,10 @@ public final class BuildRoomActivity extends Activity {
   scroll.addView(catalogue); root.addView(scroll,new LinearLayout.LayoutParams(dp(184),-1));
   LinearLayout work=new LinearLayout(this); work.setOrientation(LinearLayout.VERTICAL);
   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(6,4,6,4);
+  Button hammer=new Button(this); hammer.setText("HAMMER"); hammer.setOnClickListener(v->{hammerMode=!hammerMode;hammer.setText(hammerMode?"HAMMER ON":"HAMMER");status.setText(hammerMode?"Hammer: tap joint once to lock; double-tap to loosen.":"Hammer tool off.");});
   Button rotate=new Button(this); rotate.setText("ROTATE"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
-  bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
+  bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Select a part, tap to place, drag to move. Select it and use ROTATE to turn it.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
@@ -114,8 +118,9 @@ public final class BuildRoomActivity extends Activity {
    if(action==MotionEvent.ACTION_POINTER_UP){multiTouch=true;return true;}
    if(action==MotionEvent.ACTION_UP){
     if(multiTouch){multiTouch=false;return true;}
-    final float x=e.getX(),y=e.getY(),startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;
+    final float x=e.getX(),y=e.getY(),startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;final boolean useHammer=hammerMode;
     queueEvent(()->{
+     if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked strong. Double-tap same joint to loosen.":"Joint loosened; connector will wobble."));return;} }
      int hit=NativeBuilder.hitTest(startX,startY);
      int[] cell=NativeBuilder.screenToGrid(x,y);
      if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;selectedPartId=hit;}
