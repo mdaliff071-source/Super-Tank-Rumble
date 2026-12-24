@@ -2790,6 +2790,45 @@
           "spriteHint": "paint_patterns"
         }
       ]
+    },
+    {
+      "id": "connectors",
+      "title": "Connectors & Joints",
+      "items": [
+        {
+          "id": "rotating_pivot",
+          "name": "Rotating Pivot Joint",
+          "rarity": "Rare",
+          "mass": 0.42,
+          "gridWidth": 1,
+          "gridHeight": 1,
+          "rotatable": true,
+          "sockets": [
+            {
+              "x": 0,
+              "y": 0,
+              "direction": "up"
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "direction": "right"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "direction": "down"
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "direction": "left"
+            }
+          ],
+          "visual": "native_procedural",
+          "animation": "slow_pivot_preview"
+        }
+      ]
     }
   ]
 }
