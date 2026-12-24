@@ -18,7 +18,7 @@ public:
  bool movePart(uint32_t instanceId,int x,int y);
  bool rotatePart(uint32_t instanceId,int quarterTurns);
  bool removePart(uint32_t instanceId);
- bool canPlace(const std::string& definitionId,int x,int y,uint32_t ignoreId=0) const;
+ bool canPlace(const std::string& definitionId,int x,int y,uint32_t ignoreId=0,int quarterTurns=0) const;
  const std::vector<PlacedPart>& parts() const { return parts_; }
  const std::vector<Joint>& joints() const { return joints_; }
  const PartDef* getDefinition(const std::string& id) const;
