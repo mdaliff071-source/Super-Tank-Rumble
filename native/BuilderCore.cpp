@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <string>
+using namespace builder;
 namespace {
 struct P2 { float x,y; };
 static std::vector<P2> collisionPolygon(const PartDef& d,int x,int y,int rotation){
