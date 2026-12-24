@@ -35,7 +35,7 @@ public final class BuildRoomActivity extends Activity {
   scroll.addView(catalogue); root.addView(scroll,new LinearLayout.LayoutParams(dp(184),-1));
   LinearLayout work=new LinearLayout(this); work.setOrientation(LinearLayout.VERTICAL);
   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(6,4,6,4);
-  Button rotate=new Button(this); rotate.setText("ROTATE 90°"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
+  Button rotate=new Button(this); rotate.setText("ROTATE"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
   bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
@@ -137,7 +137,7 @@ public final class BuildRoomActivity extends Activity {
      int[] cell=NativeBuilder.screenToGrid(x,y);
      if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;selectedPartId=hit;}
      else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0){downHit[0]=id;selectedPartId=id;}}
-     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  select a part, then twist two fingers to rotate it"));
+     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  select a part, drag to move, two-finger twist to rotate"));
     });return true;
    }
    return true;
