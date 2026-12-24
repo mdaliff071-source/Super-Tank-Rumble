@@ -39,7 +39,7 @@ public final class BuildRoomActivity extends Activity {
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
   bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
-  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Select a part, tap to place, drag to move. Put two fingers on the selected part and twist to rotate it.");status.setPadding(10,8,10,8);work.addView(status);
+  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Select a part, tap to place, drag to move. Select it and use ROTATE to turn it.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
  }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
@@ -105,27 +105,10 @@ public final class BuildRoomActivity extends Activity {
   @Override public boolean onTouchEvent(MotionEvent e){
    int action=e.getActionMasked();
    if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;return true;}
-   if(action==MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount()>=2){
-    multiTouch=true;rotationAccumulator=0;
-    final float pickX=e.getX(0),pickY=e.getY(0);
-    queueEvent(()->{int hit=NativeBuilder.hitTest(pickX,pickY);if(hit!=0)selectedPartId=hit;});
-    lastAngle=(float)Math.atan2(e.getY(1)-e.getY(0),e.getX(1)-e.getX(0));
-    float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);lastDistance=(float)Math.sqrt(dx*dx+dy*dy);
-    lastMidX=(e.getX(0)+e.getX(1))*.5f;lastMidY=(e.getY(0)+e.getY(1))*.5f;return true;
-   }
+   if(action==MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount()>=2){multiTouch=true;return true;}
    if(action==MotionEvent.ACTION_MOVE){
-    if(multiTouch&&e.getPointerCount()>=2){
-     float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);
-     float dist=(float)Math.sqrt(dx*dx+dy*dy),angle=(float)Math.atan2(dy,dx);
-     float midX=(e.getX(0)+e.getX(1))*.5f,midY=(e.getY(0)+e.getY(1))*.5f;
-     float twist=angle-lastAngle;while(twist>(float)Math.PI)twist-=(float)(2*Math.PI);while(twist<-(float)Math.PI)twist+=(float)(2*Math.PI);
-     rotationAccumulator+=twist;
-     final int turns=(int)(rotationAccumulator/((float)Math.PI/2.0f));
-     if(turns!=0){rotationAccumulator-=turns*((float)Math.PI/2.0f);final int target=selectedPartId;if(target!=0)queueEvent(()->NativeBuilder.rotate(target,turns));}
-     // Two-finger twist manipulates the selected part only. The build room itself stays fixed.
-     lastAngle=angle;lastDistance=dist;lastMidX=midX;lastMidY=midY;return true;
-    }
-    if(!multiTouch&&Math.abs(e.getX()-downX)+Math.abs(e.getY()-downY)>dp(8))dragged=true;
+    if(multiTouch)return true;
+    if(Math.abs(e.getX()-downX)+Math.abs(e.getY()-downY)>dp(8))dragged=true;
     return true;
    }
    if(action==MotionEvent.ACTION_POINTER_UP){multiTouch=true;return true;}
@@ -137,7 +120,7 @@ public final class BuildRoomActivity extends Activity {
      int[] cell=NativeBuilder.screenToGrid(x,y);
      if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;selectedPartId=hit;}
      else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0){downHit[0]=id;selectedPartId=id;}}
-     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  select a part, drag to move, two-finger twist to rotate"));
+     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  select, drag, then use ROTATE"));
     });return true;
    }
    return true;
