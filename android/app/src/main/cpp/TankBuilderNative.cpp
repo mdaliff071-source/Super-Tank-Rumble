@@ -16,8 +16,8 @@ static GLuint program=0;
 static GLint colorLoc=-1;
 static int viewW=1,viewH=1;
 static float panX=0,panY=0,zoom=1;
-static const int SUB=8;
-static const float CELL=6.0f; // 48px logical cells split into 8 placement steps
+static const int SUB=48;
+static const float CELL=1.0f; // 1 world unit per screen-space build pixel for precise placement
 static const int BUILD_W=12, BUILD_H=8;
 static const char* VS="attribute vec2 p; uniform vec4 c; varying vec4 v; void main(){gl_Position=vec4(p,0.,1.);v=c;}";
 static const char* FS="precision mediump float; varying vec4 v; void main(){gl_FragColor=v;}";
@@ -218,15 +218,15 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
 }
 
 
-extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){init();glClearColor(.055f,.075f,.10f,1);}
+extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){init();glClearColor(.12f,.40f,.68f,1);}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceChanged(JNIEnv*,jclass,jint w,jint h){viewW=w>0?w:1;viewH=h>0?h:1;glViewport(0,0,viewW,viewH);zoom=fmaxf(.65f,fminf(1.35f,fminf((float)viewW/(BUILD_W*48.0f),(float)viewH/(BUILD_H*48.0f))*1.18f));panX=0;panY=0;}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_render(JNIEnv*,jclass){
  glClear(GL_COLOR_BUFFER_BIT);init();if(!program)return;
  // Compact 12 x 8 build area. Its limits are enforced invisibly; no enclosing box is drawn.
  std::vector<GLfloat> grid;
- for(int x=0;x<=BUILD_W*SUB;x++){float a,b,c,d;clip(x*CELL,0,&a,&b);clip(x*CELL,BUILD_H*SUB*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
- for(int y=0;y<=BUILD_H*SUB;y++){float a,b,c,d;clip(0,y*CELL,&a,&b);clip(BUILD_W*SUB*CELL,y*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
- draw(grid,GL_LINES,.055f,.080f,.112f);
+ for(int x=0;x<=BUILD_W*SUB;x+=12){float a,b,c,d;clip(x*CELL,0,&a,&b);clip(x*CELL,BUILD_H*SUB*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
+ for(int y=0;y<=BUILD_H*SUB;y+=12){float a,b,c,d;clip(0,y*CELL,&a,&b);clip(BUILD_W*SUB*CELL,y*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
+ draw(grid,GL_LINES,.22f,.53f,.78f,.52f);
  float t=nowSeconds();
  for(const auto& j:core.joints()){float wx=j.position.x*CELL,wy=j.position.y*CELL;circleWorld(wx,wy,9.0f/zoom,.015f,.035f,.05f,true);circleWorld(wx,wy,6.8f/zoom,1.0f,.72f,.12f,true);circleWorld(wx,wy,3.2f/zoom,.10f,.20f,.25f,true);circleWorld(wx,wy,1.4f/zoom,1.0f,.93f,.58f,true);}
  for(const auto& p:core.parts()){const PartDef* d=core.getDefinition(p.definitionId);if(d)drawPart(p,*d,t);}
