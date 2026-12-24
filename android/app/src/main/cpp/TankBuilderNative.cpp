@@ -132,3 +132,8 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder
 extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_remove(JNIEnv*,jclass,jint id){bool ok=core.removePart((uint32_t)id);if(ok&&selectedId==(uint32_t)id)selectedId=0;return ok?JNI_TRUE:JNI_FALSE;}
 extern "C" JNIEXPORT jstring JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_stats(JNIEnv* e,jclass){BuildStats s=core.stats();char b[220];std::snprintf(b,sizeof(b),R"({"mass":%.2f,"centerX":%.2f,"centerY":%.2f,"parts":%d,"groups":%d,"joints":%d})",s.totalMass,s.centerX,s.centerY,s.partCount,s.connectedGroups,s.jointCount);return e->NewStringUTF(b);}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_panZoom(JNIEnv*,jclass,jfloat dx,jfloat dy,jfloat z){panX+=dx;panY+=dy;if(z>.2f&&z<4)zoom=z;}
+
+extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_gestureTransform(JNIEnv*,jclass,jfloat dx,jfloat dy,jfloat factor){
+ if(factor>0.01f&&factor<100.0f)zoom=fmaxf(.30f,fminf(3.5f,zoom*factor));
+ panX-=dx/zoom;panY-=dy/zoom;
+}
