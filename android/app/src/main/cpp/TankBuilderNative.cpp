@@ -101,8 +101,82 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
   lineWorld(cx-w*.16f,y+h*.20f,cx+w*.22f,y+h*.32f,1.0f,.82f,.30f);
  } else if(id.find("light")!=std::string::npos||id.find("neon")!=std::string::npos){
   float pulse=.65f+.35f*sinf(t*3.8f);circleWorld(cx,cy,fminf(w,h)*.31f,.18f,.52f,.80f,true);circleWorld(cx,cy,fminf(w,h)*.22f,.32f,.78f,1.0f,true);circleWorld(cx,cy,fminf(w,h)*.12f,pulse,pulse,1.0f,true);
+ } else if(id=="repair_module"){
+  rectWorld(x+w*.10f,y+h*.18f,w*.80f,h*.64f,.12f,.23f,.29f);
+  rectWorld(x+w*.18f,y+h*.26f,w*.64f,h*.48f,.18f,.43f,.48f);
+  rectWorld(cx-w*.07f,cy-h*.25f,w*.14f,h*.50f,.86f,.94f,.91f);
+  rectWorld(cx-w*.25f,cy-h*.07f,w*.50f,h*.14f,.86f,.94f,.91f);
+  circleWorld(x+w*.20f,y+h*.25f,2.5f,1.0f,.76f,.28f,true);
+  circleWorld(x+w*.80f,y+h*.75f,2.5f,1.0f,.76f,.28f,true);
+ } else if(id=="shield_generator"||id=="energy_shield"){
+  circleWorld(cx,cy,fminf(w,h)*.43f,.08f,.19f,.28f,true);
+  circleWorld(cx,cy,fminf(w,h)*.36f,.18f,.60f,.76f,false);
+  circleWorld(cx,cy,fminf(w,h)*.25f,.35f,.82f,.96f,false);
+  circleWorld(cx,cy,fminf(w,h)*.12f,.18f,.40f,.54f,true);
+  float pulse=.5f+.5f*sinf(t*3.0f);
+  circleWorld(cx,cy,fminf(w,h)*(.45f+.025f*pulse),.22f,.75f,.94f,false);
+ } else if(id=="speed_booster"||id=="jump_module"){
+  rectWorld(x+w*.14f,y+h*.24f,w*.72f,h*.52f,.14f,.20f,.27f);
+  rectWorld(x+w*.22f,y+h*.31f,w*.56f,h*.38f,.30f,.43f,.50f);
+  for(int i=0;i<3;i++){float yy=y+h*(.38f+i*.12f);lineWorld(x+w*.30f,yy,x+w*.68f,yy,.88f,.94f,.96f);}
+  if(id=="jump_module"){lineWorld(cx,y+h*.20f,cx,y+h*.05f,.98f,.78f,.28f);lineWorld(cx,y+h*.05f,cx-w*.10f,y+h*.16f,.98f,.78f,.28f);lineWorld(cx,y+h*.05f,cx+w*.10f,y+h*.16f,.98f,.78f,.28f);}
+ } else if(id=="repair_drone"){
+  circleWorld(cx,cy,CELL*.19f,.18f,.29f,.37f,true);
+  circleWorld(cx,cy,CELL*.10f,.48f,.76f,.82f,true);
+  for(int i=0;i<4;i++){float a=t*.65f+i*1.570796f;float px=cx+cosf(a)*w*.30f,py=cy+sinf(a)*h*.30f;lineWorld(cx,cy,px,py,.65f,.76f,.82f);circleWorld(px,py,4.5f,.13f,.22f,.28f,true);circleWorld(px,py,2.6f,.72f,.86f,.92f,true);}
+ } else if(id=="magnetic_pickup"){
+  circleWorld(cx,cy,fminf(w,h)*.34f,.12f,.22f,.30f,false);
+  lineWorld(cx-w*.25f,cy-h*.18f,cx-w*.25f,cy+h*.18f,.82f,.36f,.25f);
+  lineWorld(cx+w*.25f,cy-h*.18f,cx+w*.25f,cy+h*.18f,.82f,.36f,.25f);
+  lineWorld(cx-w*.25f,cy+h*.18f,cx+w*.25f,cy+h*.18f,.82f,.36f,.25f);
+  circleWorld(cx-w*.25f,cy-h*.18f,3,.95f,.72f,.28f,true);circleWorld(cx+w*.25f,cy-h*.18f,3,.95f,.72f,.28f,true);
+ } else if(id=="energy_collector"){
+  rectWorld(x+w*.12f,y+h*.28f,w*.76f,h*.46f,.10f,.20f,.30f);
+  for(int i=0;i<4;i++){float px=x+w*(.22f+i*.18f);lineWorld(px,y+h*.32f,px,y+h*.68f,.32f,.84f,.94f);}
+  float pulse=.5f+.5f*sinf(t*3.8f);circleWorld(cx,cy,3+4*pulse,.40f,.94f,1.0f,true);
+ } else if(id=="auto_balancer"){
+  lineWorld(cx,y+h*.18f,cx,y+h*.80f,.68f,.77f,.82f);
+  lineWorld(x+w*.20f,cy,x+w*.80f,cy,.68f,.77f,.82f);
+  circleWorld(x+w*.20f,cy,6,.28f,.56f,.70f,true);circleWorld(x+w*.80f,cy,6,.28f,.56f,.70f,true);
+  circleWorld(cx,cy,7,.92f,.75f,.28f,true);
+ } else if(id=="cooling_system"){
+  rectWorld(x+w*.10f,y+h*.18f,w*.80f,h*.64f,.13f,.20f,.25f);
+  for(int i=0;i<6;i++){float px=x+w*(.20f+i*.12f);lineWorld(px,y+h*.27f,px,y+h*.73f,.68f,.81f,.86f);}
+  circleWorld(x+w*.18f,y+h*.25f,3,.95f,.70f,.26f,true);circleWorld(x+w*.82f,y+h*.75f,3,.95f,.70f,.26f,true);
+ } else if(id=="stealth_module"){
+  lineWorld(x+w*.12f,cy,x+w*.32f,y+h*.22f,.40f,.58f,.70f);
+  lineWorld(x+w*.32f,y+h*.22f,x+w*.68f,y+h*.22f,.40f,.58f,.70f);
+  lineWorld(x+w*.68f,y+h*.22f,x+w*.88f,cy,.40f,.58f,.70f);
+  lineWorld(x+w*.88f,cy,x+w*.68f,y+h*.78f,.40f,.58f,.70f);
+  lineWorld(x+w*.68f,y+h*.78f,x+w*.32f,y+h*.78f,.40f,.58f,.70f);
+  lineWorld(x+w*.32f,y+h*.78f,x+w*.12f,cy,.40f,.58f,.70f);
+  circleWorld(cx,cy,5,.26f,.76f,.90f,true);
+ } else if(id=="spoilers"){
+  rectWorld(x+w*.12f,y+h*.56f,w*.76f,h*.14f,.18f,.23f,.29f);
+  lineWorld(x+w*.22f,y+h*.56f,x+w*.32f,y+h*.20f,.70f,.78f,.84f);
+  lineWorld(x+w*.78f,y+h*.56f,x+w*.68f,y+h*.20f,.70f,.78f,.84f);
+  rectWorld(x+w*.22f,y+h*.14f,w*.56f,h*.12f,.34f,.43f,.50f);
+ } else if(id=="decorative_spikes"){
+  rectWorld(x+w*.12f,y+h*.65f,w*.76f,h*.16f,.22f,.29f,.35f);
+  for(int i=0;i<4;i++){float px=x+w*(.20f+i*.19f);lineWorld(px,y+h*.65f,px+w*.08f, y+h*.18f,.78f,.83f,.87f);lineWorld(px+w*.08f,y+h*.18f,px+w*.16f,y+h*.65f,.78f,.83f,.87f);}
+ } else if(id=="number_plates"||id=="emblems"){
+  circleWorld(cx,cy,fminf(w,h)*.38f,.12f,.18f,.24f,true);
+  circleWorld(cx,cy,fminf(w,h)*.29f,.72f,.78f,.82f,false);
+  for(int i=0;i<3;i++)rectWorld(cx-w*.18f+i*w*.12f,cy-h*.08f,w*.055f,h*.16f,.12f,.20f,.25f);
+  circleWorld(cx,cy,3,.98f,.75f,.24f,true);
+ } else if(id=="animated_flames"){
+  for(int i=0;i<5;i++){float fx=x+w*(.18f+i*.16f),rise=.12f+.06f*sinf(t*6+i);circleWorld(fx,y+h*(.62f-rise),3.5f,.98f,.36f,.10f,true);circleWorld(fx,y+h*(.62f-rise*.7f),1.8f,1.0f,.78f,.22f,true);}
+ } else if(id=="paint_patterns"){
+  rectWorld(x+w*.10f,y+h*.18f,w*.80f,h*.64f,.15f,.21f,.28f);
+  for(int i=0;i<5;i++){float px=x+w*(.18f+i*.14f);lineWorld(px,y+h*.24f,px+w*.16f,y+h*.76f,(i%2)?.20f:.85f,(i%2)?.75f:.42f,(i%2)?.92f:.20f);}
  } else {
-  // Decorative module: layered capsule, edge rails and animated status lamp.
+  // Distinct neutral fallback for non-special decorative modules.
+  rectWorld(x+w*.12f,y+h*.22f,w*.76f,h*.56f,.16f,.25f,.34f);
+  rectWorld(x+w*.18f,y+h*.28f,w*.64f,h*.44f,.33f,.47f,.58f);
+  lineWorld(x+w*.22f,y+h*.36f,x+w*.78f,y+h*.36f,.82f,.89f,.93f);
+  float pulse=.5f+.5f*sinf(t*2.8f);circleWorld(cx,cy+h*.12f,2.5f,1.0f,.55f+.35f*pulse,.20f,true);
+ }
+ //
   rectWorld(x+w*.12f,y+h*.22f,w*.76f,h*.56f,.16f,.25f,.34f);
   rectWorld(x+w*.18f,y+h*.28f,w*.64f,h*.44f,.33f,.47f,.58f);
   lineWorld(x+w*.22f,y+h*.36f,x+w*.78f,y+h*.36f,.82f,.89f,.93f);
