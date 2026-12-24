@@ -44,24 +44,24 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
   int pads= id.find("wide")!=std::string::npos?14:11;
   for(int i=0;i<pads;i++){float a=6.2831853f*i/pads+t*.12f;float px=cx+cosf(a)*rad,py=cy+sinf(a)*rad;circleWorld(px,py,3.0f,.62f,.67f,.71f,true);}
   for(int i=0;i<3;i++){float px=x+w*(.25f+i*.25f);circleWorld(px,cy,fminf(w,h)*.16f,.12f,.15f,.18f,true);circleWorld(px,cy,fminf(w,h)*.095f,.66f,.70f,.73f,false);}
- } else if(id.find("wheel")!=std::string::npos){
+ } else if(id.find("wheel")!=std::string::npos||id.find("sprocket")!=std::string::npos||id.find("stabilizer")!=std::string::npos){
   float r=fminf(w,h)*.43f;
   circleWorld(cx,cy,r,.035f,.045f,.055f,true);circleWorld(cx,cy,r*.84f,.24f,.28f,.32f,true);
   circleWorld(cx,cy,r*.66f,.09f,.12f,.15f,true);circleWorld(cx,cy,r*.54f,.48f,.53f,.57f,false);
   for(int i=0;i<8;i++){float a=t*1.25f+i*.785398f;float ox=cx+cosf(a)*r*.39f,oy=cy+sinf(a)*r*.39f;circleWorld(ox,oy,2.2f,.82f,.86f,.89f,true);}
   circleWorld(cx,cy,r*.18f,.76f,.80f,.84f,true);circleWorld(cx,cy,r*.09f,.12f,.15f,.18f,true);
- } else if(id.find("spring")!=std::string::npos||id.find("suspension")!=std::string::npos){
+ } else if(id.find("spring")!=std::string::npos||id.find("suspension")!=std::string::npos||id.find("shock_absorber")!=std::string::npos){
   float squeeze=1.0f+.10f*sinf(t*3.1f),left=cx-w*.27f,right=cx+w*.27f,top=cy-h*.28f*squeeze,bottom=cy+h*.28f*squeeze;
   rectWorld(cx-w*.32f,top-4,w*.64f,5,.38f,.43f,.48f);rectWorld(cx-w*.32f,bottom,w*.64f,5,.38f,.43f,.48f);
   float px=left,py=top;for(int i=1;i<=12;i++){float nx=left+(right-left)*i/12.0f,ny=(i%2?bottom:top);lineWorld(px,py,nx,ny,.78f,.84f,.89f);lineWorld(px+1,py+1,nx+1,ny+1,.25f,.31f,.37f);px=nx;py=ny;}
   circleWorld(cx,cy,4,.95f,.72f,.25f,true);
- } else if(id.find("engine")!=std::string::npos||id.find("battery")!=std::string::npos){
+ } else if(id.find("engine")!=std::string::npos||id.find("battery")!=std::string::npos||id.find("motor")!=std::string::npos||id.find("generator")!=std::string::npos||id.find("power_core")!=std::string::npos||id.find("fuel_tank")!=std::string::npos){
   rectWorld(x+w*.12f,y+h*.18f,w*.76f,h*.64f,.12f,.17f,.22f);
   rectWorld(x+w*.18f,y+h*.23f,w*.64f,h*.54f,id.find("battery")!=std::string::npos?.18f:.42f,id.find("battery")!=std::string::npos?.48f:.22f,id.find("battery")!=std::string::npos?.58f:.14f);
   for(int i=0;i<4;i++){float fx=x+w*(.25f+i*.16f);lineWorld(fx,y+h*.30f,fx,y+h*.68f,.72f,.78f,.82f);}
   float pulse=.5f+.5f*sinf(t*4.0f);circleWorld(cx,cy,CELL*(.055f+.035f*pulse),1.0f,.52f,.18f,true);
   circleWorld(x+w*.22f,y+h*.28f,2.3f,.88f,.91f,.94f,true);circleWorld(x+w*.78f,y+h*.72f,2.3f,.88f,.91f,.94f,true);
- } else if(id.find("armour")!=std::string::npos||id.find("armor")!=std::string::npos||id.find("hull")!=std::string::npos){
+ } else if(id.find("armour")!=std::string::npos||id.find("armor")!=std::string::npos||id.find("hull")!=std::string::npos||id.find("plate")!=std::string::npos||id.find("shield")!=std::string::npos||id.find("dome")!=std::string::npos||id.find("bumper")!=std::string::npos||id.find("corner_guard")!=std::string::npos){
   // Bevelled armour plate with inset panel and rivets.
   std::vector<GLfloat> poly;float pts[8]={x+w*.12f,y+h*.08f,x+w*.88f,y+h*.08f,x+w*.96f,y+h*.22f,x+w*.88f,y+h*.92f};
   for(int i=0;i<4;i++){float px,py;clip(pts[i*2],pts[i*2+1],&px,&py);poly.push_back(px);poly.push_back(py);}
@@ -83,6 +83,21 @@ static void drawPart(const PlacedPart& p,const PartDef& d,float t){
   float a=t*1.35f;lineWorld(cx,cy,cx+cosf(a)*CELL*.36f,cy+sinf(a)*CELL*.36f,1.0f,.84f,.30f);
   circleWorld(cx+cosf(a)*CELL*.36f,cy+sinf(a)*CELL*.36f,4.0f,1.0f,.90f,.45f,true);
   for(int i=0;i<6;i++){float q=i*1.0472f;circleWorld(cx+cosf(q)*CELL*.25f,cy+sinf(q)*CELL*.25f,2.0f,.95f,.85f,.47f,true);}
+ } else if(id.find("cooling_fan")!=std::string::npos){
+  circleWorld(cx,cy,fminf(w,h)*.39f,.09f,.14f,.19f,true);circleWorld(cx,cy,fminf(w,h)*.32f,.47f,.56f,.63f,false);
+  for(int i=0;i<5;i++){float a=t*2.6f+i*1.256637f;lineWorld(cx,cy,cx+cosf(a)*w*.30f,cy+sinf(a)*h*.30f,.72f,.83f,.88f);circleWorld(cx+cosf(a)*w*.25f,cy+sinf(a)*h*.25f,3.0f,.30f,.41f,.49f,true);}
+  circleWorld(cx,cy,5,.88f,.91f,.93f,true);
+ } else if(id.find("radar")!=std::string::npos||id.find("scanner")!=std::string::npos||id.find("antenna")!=std::string::npos){
+  rectWorld(cx-w*.18f,y+h*.62f,w*.36f,h*.18f,.20f,.29f,.37f);lineWorld(cx,y+h*.62f,cx,y+h*.18f,.78f,.84f,.88f);
+  float a=t*1.4f;lineWorld(cx, y+h*.20f,cx+cosf(a)*w*.38f,y+h*.20f+sinf(a)*h*.20f,.26f,.91f,.96f);
+  circleWorld(cx,y+h*.20f,4.0f,.92f,.78f,.28f,true);
+ } else if(id.find("exhaust")!=std::string::npos||id.find("smoke")!=std::string::npos){
+  rectWorld(cx-w*.20f,y+h*.30f,w*.40f,h*.48f,.20f,.26f,.31f);rectWorld(cx-w*.12f,y+h*.20f,w*.24f,h*.18f,.48f,.54f,.59f);
+  for(int i=0;i<4;i++){float rise=fmodf(t*.32f+i*.24f,1.0f);circleWorld(cx+ sinf(t*1.7f+i)*w*.12f,y+h*.16f-rise*h*.30f,2.5f+rise*3.0f,.48f,.58f,.66f);}
+ } else if(id.find("flag")!=std::string::npos){
+  lineWorld(cx-w*.22f,y+h*.86f,cx-w*.22f,y+h*.12f,.70f,.77f,.82f);
+  rectWorld(cx-w*.20f,y+h*.14f,w*.48f,h*.25f,.84f,.24f,.20f);
+  lineWorld(cx-w*.16f,y+h*.20f,cx+w*.22f,y+h*.32f,1.0f,.82f,.30f);
  } else if(id.find("light")!=std::string::npos||id.find("neon")!=std::string::npos){
   float pulse=.65f+.35f*sinf(t*3.8f);circleWorld(cx,cy,fminf(w,h)*.31f,.18f,.52f,.80f,true);circleWorld(cx,cy,fminf(w,h)*.22f,.32f,.78f,1.0f,true);circleWorld(cx,cy,fminf(w,h)*.12f,pulse,pulse,1.0f,true);
  } else {
@@ -112,7 +127,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_ren
  std::vector<GLfloat> grid;int gx0=(int)floorf(panX/CELL)-1,gx1=(int)ceilf((panX+viewW/zoom)/CELL)+1,gy0=(int)floorf(panY/CELL)-1,gy1=(int)ceilf((panY+viewH/zoom)/CELL)+1;
  for(int x=gx0;x<=gx1;x++){float a,b,c,d;clip(x*CELL,gy0*CELL,&a,&b);clip(x*CELL,gy1*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
  for(int y=gy0;y<=gy1;y++){float a,b,c,d;clip(gx0*CELL,y*CELL,&a,&b);clip(gx1*CELL,y*CELL,&c,&d);grid.insert(grid.end(),{a,b,c,d});}
- draw(grid,GL_LINES,.15f,.20f,.26f);
+ draw(grid,GL_LINES,.075f,.105f,.145f);
  float t=nowSeconds();
  for(const auto& j:core.joints()){float wx=j.position.x*CELL,wy=j.position.y*CELL;circleWorld(wx,wy,9.0f/zoom,.015f,.035f,.05f,true);circleWorld(wx,wy,6.8f/zoom,1.0f,.72f,.12f,true);circleWorld(wx,wy,3.2f/zoom,.10f,.20f,.25f,true);circleWorld(wx,wy,1.4f/zoom,1.0f,.93f,.58f,true);}
  for(const auto& p:core.parts()){const PartDef* d=core.getDefinition(p.definitionId);if(d)drawPart(p,*d,t);}
