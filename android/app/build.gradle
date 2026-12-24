@@ -1,0 +1,2 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.mdaliff.tankbuilder'; compileSdk 34; defaultConfig { applicationId 'com.mdaliff.tankbuilder'; minSdk 24; targetSdk 28; versionCode 1; versionName '0.1-native-core'; ndk { abiFilters 'armeabi-v7a' }; externalNativeBuild { cmake { cppFlags '-std=c++11 -O2' } } }; externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } } }
