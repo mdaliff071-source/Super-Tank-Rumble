@@ -15,14 +15,15 @@ bool BuilderCore::registerPart(const PartDef& d){
   if((s.direction==UP&&s.y!=0)||(s.direction==RIGHT&&s.x!=d.width)||(s.direction==DOWN&&s.y!=d.height)||(s.direction==LEFT&&s.x!=0))return false;}
  definitions_.push_back(d);return true;
 }
-bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore)const{
+bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int rotation)const{
  const PartDef* d=getDefinition(id);if(!d)return false;
+ int candidateW=widthAt(*d,rotation),candidateH=heightAt(*d,rotation);
  for(const auto& p:parts_){if(p.instanceId==ignore)continue;const PartDef* o=getDefinition(p.definitionId);if(!o)continue;
   int w=widthAt(*o,p.rotation),h=heightAt(*o,p.rotation);
-  if(x<p.x+w&&x+d->width>p.x&&y<p.y+h&&y+d->height>p.y)return false;}return true;
+  if(x<p.x+w&&x+candidateW>p.x&&y<p.y+h&&y+candidateH>p.y)return false;}return true;
 }
 bool BuilderCore::place(const std::string& id,int x,int y,uint32_t* out){if(!canPlace(id,x,y))return false;PlacedPart p{nextId_++,id,x,y,0};parts_.push_back(p);if(out)*out=p.instanceId;rebuildJoints();return true;}
-bool BuilderCore::movePart(uint32_t id,int x,int y){for(auto& p:parts_)if(p.instanceId==id){if(!canPlace(p.definitionId,x,y,id))return false;p.x=x;p.y=y;rebuildJoints();return true;}return false;}
+bool BuilderCore::movePart(uint32_t id,int x,int y){for(auto& p:parts_)if(p.instanceId==id){if(!canPlace(p.definitionId,x,y,id,p.rotation))return false;p.x=x;p.y=y;rebuildJoints();return true;}return false;}
 bool BuilderCore::rotatePart(uint32_t id,int turns){for(auto& p:parts_)if(p.instanceId==id){const PartDef* d=getDefinition(p.definitionId);if(!d)return false;int r=mod4(p.rotation+turns),w=widthAt(*d,r),h=heightAt(*d,r);
  for(const auto& o:parts_)if(o.instanceId!=id){const PartDef* od=getDefinition(o.definitionId);if(!od)continue;int ow=widthAt(*od,o.rotation),oh=heightAt(*od,o.rotation);if(p.x<o.x+ow&&p.x+w>o.x&&p.y<o.y+oh&&p.y+h>o.y)return false;}
  p.rotation=r;rebuildJoints();return true;}return false;}
