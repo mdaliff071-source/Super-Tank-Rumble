@@ -53,9 +53,9 @@ public final class TestArenaActivity extends Activity {
   new android.app.AlertDialog.Builder(this).setView(box).setPositiveButton("SAVE",(d,w)->{SharedPreferences.Editor e=prefs.edit();for(int i=0;i<4;i++){int j=ss[i].getSelectedItemPosition();e.putString(KEYS[i],ids[j]);e.putString(KEYS[i]+"_name",names[j]);}e.apply();stage.clearControls();info.setText("Saved! Tap A/B/C/D to test connected modules.");}).setNegativeButton("CANCEL",null).show();
  }
  private final class ArenaStage extends View{
-  private final Paint p=new Paint(3);private final HashSet<String> active=new HashSet<>();private final java.util.HashMap<String,String> labels=new java.util.HashMap<>();private float vehicleX,vehicleY,velocityX,velocityY,wheelSpin;private int driveInput=0;private long lastTick=System.nanoTime();private final java.util.ArrayList<Smoke> smoke=new java.util.ArrayList<>();private float density;
+  private final Paint p=new Paint(3);private final HashSet<String> active=new HashSet<>();private final java.util.HashMap<String,String> labels=new java.util.HashMap<>();private float vehicleX,vehicleY,velocityX,velocityY,wheelSpin,accumulator=0f;private int driveInput=0;private long lastTick=System.nanoTime();private final java.util.ArrayList<Smoke> smoke=new java.util.ArrayList<>();private float density;
   ArenaStage(android.content.Context c){super(c);density=getResources().getDisplayMetrics().density;post(tick);}
-  private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float dt=Math.min(.033f,(now-lastTick)/1e9f);lastTick=now;step(dt);postInvalidateOnAnimation();postDelayed(this,16);}};
+  private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float elapsed=Math.min(.05f,(now-lastTick)/1e9f);lastTick=now;accumulator+=elapsed;int steps=0;while(accumulator>=1f/60f&&steps<3){step(1f/60f);accumulator-=1f/60f;steps++;}if(steps==3)accumulator=0f;postInvalidateOnAnimation();postDelayed(this,16);}};
   private final class Smoke{float x,y,vx,vy,life;Smoke(float a,float b){x=a;y=b;vx=-dp(12);vy=-dp(22);life=1;}}
   private float suspensionCompression=0f,suspensionVelocity=0f,chassisAngle=0f,angularVelocity=0f;
   private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f;
