@@ -132,7 +132,8 @@ public final class BuildRoomActivity extends Activity {
     if(Math.abs(x-downX)+Math.abs(y-downY)>dp(5))dragged=true;
     if(dragged){
      final float sx0=downX,sy0=downY;final int gx=(int)Math.floor(x),gy=(int)Math.floor(y);
-     queueEvent(()->{int hit=downHit[0];if(hit==0)hit=NativeBuilder.hitTest(sx0,sy0);if(hit!=0){downHit[0]=hit;selectedPartId=hit;int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}});
+     final String selectedPart=selectedId;
+     queueEvent(()->{int hit=downHit[0];if(hit==0)hit=NativeBuilder.hitTest(sx0,sy0);if(hit==0){int[] origin=NativeBuilder.screenToGrid(sx0,sy0);hit=NativeBuilder.place(selectedPart,origin[0],origin[1]);}if(hit!=0){downHit[0]=hit;selectedPartId=hit;int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}});
     }
     return true;
    }
