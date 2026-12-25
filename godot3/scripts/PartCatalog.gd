@@ -1,4 +1,4 @@
 extends Resource
 export(String) var bundle_name = "Workshop Polygon Parts"
-export(Array, String) var part_ids = []
-export(Array, String) var categories = []
+export(PoolStringArray) var part_ids = PoolStringArray()
+export(PoolStringArray) var categories = PoolStringArray()
