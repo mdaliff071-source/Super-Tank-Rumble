@@ -36,8 +36,7 @@ int BuilderCore::heightAt(const PartDef& d,int r)const{return mod4(r)%2?d.width:
 bool BuilderCore::registerPart(const PartDef& d){
  if(d.id.empty()||d.width<1||d.height<1||d.mass<0||getDefinition(d.id))return false;
  for(const auto& s:d.sockets){if(s.x<0||s.x>d.width||s.y<0||s.y>d.height)return false;
-  if(s.direction<UP||s.direction>LEFT)return false;
-  if((s.direction==UP&&s.y!=0)||(s.direction==RIGHT&&s.x!=d.width)||(s.direction==DOWN&&s.y!=d.height)||(s.direction==LEFT&&s.x!=0))return false;}
+  if(s.direction<UP||s.direction>LEFT)return false;}
  definitions_.push_back(d);return true;
 }
 bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int rotation)const{
