@@ -15,7 +15,8 @@ static uint32_t selectedId=0;
 static GLuint program=0,vbo=0;
 static GLint mvpLoc=-1,colorLoc=-1;
 static int viewW=1,viewH=1;
-static float zoom=1.0f,panX=0,panY=0;\nstatic bool partTransform=false;static float partAngle=0,partCX=0,partCY=0,partPivotX=0,partPivotY=0;
+static float zoom=1.0f,panX=0,panY=0;
+static bool partTransform=false;static float partAngle=0,partCX=0,partCY=0,partPivotX=0,partPivotY=0;
 static const int SUB=48,BUILD_W=12,BUILD_H=8;
 static const float PI=3.14159265358979323846f;
 struct V { float x,y,z; };
@@ -84,7 +85,8 @@ static void drawPart(const PlacedPart&p,const PartDef&d,float t){
  // Gold connector sockets, rendered as separate visible attachment points.
  for(const auto&s:d.sockets){float px=x+s.x,py=y+s.y;circ(px,py,4.2f,.10f,.12f,.13f);ringc(px,py,4.0f,1.6f,.91f,.68f,.29f);circ(px,py,1.3f,.98f,.86f,.55f);}
  if(p.instanceId==selectedId){line(sx(x-3),sy(y-3),sx(x+w+3),sy(y-3),2);line(sx(x+w+3),sy(y-3),sx(x+w+3),sy(y+h+3),2);line(sx(x+w+3),sy(y+h+3),sx(x-3),sy(y+h+3),2);line(sx(x-3),sy(y+h+3),sx(x-3),sy(y-3),2);draw(.20f,.88f,1.0f);}
- partTransform=false;\n}\nstatic bool screenToWorld(float px,float py,float*outX,float*outY){float s=sc();if(s<=0)return false;*outX=(px-(viewW-BUILD_W*SUB*s)*.5f)/s-panX;*outY=(py-(viewH-BUILD_H*SUB*s)*.5f)/s-panY;return true;}
+ partTransform=false;
+}\nstatic bool screenToWorld(float px,float py,float*outX,float*outY){float s=sc();if(s<=0)return false;*outX=(px-(viewW-BUILD_W*SUB*s)*.5f)/s-panX;*outY=(py-(viewH-BUILD_H*SUB*s)*.5f)/s-panY;return true;}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){init();glClearColor(.045f,.065f,.075f,1);glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceChanged(JNIEnv*,jclass,jint w,jint h){viewW=std::max(1,(int)w);viewH=std::max(1,(int)h);glViewport(0,0,viewW,viewH);zoom=1;panX=panY=0;}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_render(JNIEnv*,jclass){glClear(GL_COLOR_BUFFER_BIT);init();if(!program)return;drawFloor();float t=now();for(const auto&p:core.parts()){const PartDef*d=core.getDefinition(p.definitionId);if(!d)continue;PlacedPart visual=p;for(const auto&j:core.joints())if(!j.strong&&j.b==p.instanceId){visual.x+=(int)roundf(sinf(t*4.0f)*1.2f);visual.y+=(int)roundf((1.0f+sinf(t*6.0f))*1.6f);break;}drawPart(visual,*d,t);}for(const auto&j:core.joints()){float wobble=j.strong?0.0f:sinf(t*8.0f)*2.2f;circle(sx(j.position.x+wobble),sy(j.position.y),j.strong?2.8f*sc():3.4f*sc(),16);draw(j.strong?.98f:.95f,j.strong?.78f:.38f,j.strong?.38f:.18f);if(!j.strong){ringc(j.position.x+wobble,j.position.y,5.0f,1.2f,.95f,.35f,.18f);}}}
