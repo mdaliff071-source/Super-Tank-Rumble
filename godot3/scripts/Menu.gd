@@ -11,6 +11,7 @@ func _ready():
     title.text = "POLYGON VEHICLE WORKSHOP"
     title.align = Label.ALIGN_CENTER
     title.valign = Label.VALIGN_CENTER
+    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
     title.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     title.margin_bottom = -110
     title.add_color_override("font_color", Color(0.88, 0.95, 1))
@@ -18,6 +19,7 @@ func _ready():
 
     var subtitle = Label.new()
     subtitle.text = "BUILD  •  CONNECT  •  TEST"
+    subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
     subtitle.align = Label.ALIGN_CENTER
     subtitle.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     subtitle.margin_top = 285
@@ -40,4 +42,10 @@ func _ready():
     add_child(play)
 
 func _play():
-    get_tree().change_scene("res://scenes/BuildRoom.tscn")
+    var target = load("res://scenes/BuildRoom.tscn")
+    if target == null:
+        print("PLAY ERROR: BuildRoom scene could not load")
+        return
+    var err = get_tree().change_scene_to(target)
+    if err != OK:
+        print("PLAY ERROR: scene change failed: ", err)
