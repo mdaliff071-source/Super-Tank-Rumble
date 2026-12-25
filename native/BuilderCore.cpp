@@ -83,7 +83,7 @@ bool BuilderCore::setJointStateAt(int x,int y,bool strong,int hitRadius){
  // A hammer strike can finish a close-but-not-perfect socket alignment.
  for(size_t i=0;i<parts_.size();++i){const PartDef* a=getDefinition(parts_[i].definitionId);if(!a)continue;
   for(size_t k=i+1;k<parts_.size();++k){const PartDef* b=getDefinition(parts_[k].definitionId);if(!b)continue;
-   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
+   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=sa.direction;
     for(const auto& sb:b->sockets){if(!oppositeDirections(da,parts_[i].rotation,sb.direction,parts_[k].rotation))continue;
      Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[k].rotation);Vec2i wb{parts_[k].x+rb.x,parts_[k].y+rb.y};
      int sx=wa.x-wb.x,sy=wa.y-wb.y;int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);if(sx*sx+sy*sy>socketTolerance*socketTolerance)continue;
