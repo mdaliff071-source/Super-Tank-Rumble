@@ -50,7 +50,7 @@ bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int
 bool BuilderCore::place(const std::string& id,int x,int y,uint32_t* out){if(!canPlace(id,x,y))return false;PlacedPart p{nextId_++,id,x,y,0};parts_.push_back(p);if(out)*out=p.instanceId;rebuildJoints();return true;}
 bool BuilderCore::movePart(uint32_t id,int x,int y){for(auto& p:parts_)if(p.instanceId==id){if(!canPlace(p.definitionId,x,y,id,p.rotation))return false;p.x=x;p.y=y;rebuildJoints();return true;}return false;}
 bool BuilderCore::rotatePart(uint32_t id,int turns){for(auto& p:parts_)if(p.instanceId==id){const PartDef* d=getDefinition(p.definitionId);if(!d)return false;int r=mod4(p.rotation+turns),w=widthAt(*d,r),h=heightAt(*d,r);
- for(const auto& o:parts_)if(o.instanceId!=id){const PartDef* od=getDefinition(o.definitionId);if(!od)continue;int ow=widthAt(*od,o.rotation),oh=heightAt(*od,o.rotation);if(p.x<o.x+ow&&p.x+w>o.x&&p.y<o.y+oh&&p.y+h>o.y)return false;}
+ // Rotation may preserve intentional layered/embedded module overlap.
  p.rotation=r;rebuildJoints();return true;}return false;}
 bool BuilderCore::removePart(uint32_t id){auto it=std::remove_if(parts_.begin(),parts_.end(),[id](const PlacedPart& p){return p.instanceId==id;});if(it==parts_.end())return false;parts_.erase(it,parts_.end());rebuildJoints();return true;}
 void BuilderCore::rebuildJoints(){std::vector<Joint> previous=joints_;joints_.clear();for(size_t i=0;i<parts_.size();++i){const PartDef* a=getDefinition(parts_[i].definitionId);if(!a)continue;
