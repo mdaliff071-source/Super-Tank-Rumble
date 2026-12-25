@@ -43,7 +43,7 @@ public final class BuildRoomActivity extends Activity {
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
   bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
-  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a part to select. Rotate: touch with 2 fingers and twist. ROTATE button = 90°. HAMMER: tap the gold joint.");status.setPadding(10,8,10,8);work.addView(status);
+  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a part to select. Two-finger twist rotates smoothly by 1°. ROTATE button = 1°. HAMMER: tap the gold joint.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
  }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
@@ -125,7 +125,7 @@ public final class BuildRoomActivity extends Activity {
      final int selected=selectedPartId;
      queueEvent(()->{
       NativeBuilder.gestureTransform(dx,dy,factor);
-      if(selected!=0&&Math.abs(rotationDelta)>.035f){rotationAccumulator+=rotationDelta;if(Math.abs(rotationAccumulator)>.55f){NativeBuilder.rotate(selected,rotationAccumulator>0?1:-1);rotationAccumulator=0;}}
+      if(selected!=0){rotationAccumulator+=(float)Math.toDegrees(rotationDelta);while(rotationAccumulator>=1.0f){NativeBuilder.rotate(selected,1);rotationAccumulator-=1.0f;}while(rotationAccumulator<=-1.0f){NativeBuilder.rotate(selected,-1);rotationAccumulator+=1.0f;}}
      });
      lastAngle=a;lastDistance=d;lastMidX=mx;lastMidY=my;return true;
     }
