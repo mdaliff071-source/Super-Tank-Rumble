@@ -54,7 +54,56 @@ public final class TestArenaActivity extends Activity {
  }
  private final class ArenaStage extends View{
   private final Paint p=new Paint(3);private final HashSet<String> active=new HashSet<>();private final java.util.HashMap<String,String> labels=new java.util.HashMap<>();private float vehicleX,vehicleY,velocityX,velocityY,wheelSpin;private int driveInput=0;private long lastTick=System.nanoTime();private final java.util.ArrayList<Smoke> smoke=new java.util.ArrayList<>();private float density;
-  ArenaStage(android.content.Context c){super(c);density=getResources().getDisplayMetrics().density;post(tick);}\n  private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float dt=Math.min(.033f,(now-lastTick)/1e9f);lastTick=now;step(dt);postInvalidateOnAnimation();postDelayed(this,16);}};\n  private final class Smoke{float x,y,vx,vy,life;Smoke(float a,float b){x=a;y=b;vx=-dp(12);vy=-dp(22);life=1;}}\n  private void step(float dt){if(builtParts.length()==0)return;velocityX+=driveInput*dp(170)*dt;velocityX*=Math.max(0,1-1.7f*dt);vehicleX+=velocityX*dt;vehicleX=Math.max(-getWidth()*.32f,Math.min(getWidth()*.32f,vehicleX));velocityY+=dp(520)*dt;vehicleY+=velocityY*dt;float base=getHeight()*.67f,scale=Math.min((getWidth()-dp(80))/(12f*48f),(getHeight()*.52f)/(8f*48f));float lowest=0;for(int i=0;i<builtParts.length();i++){JSONObject q=builtParts.optJSONObject(i);if(q!=null)lowest=Math.max(lowest,(float)q.optDouble("y",0)+(float)q.optDouble("h",0));}float bottom=base+vehicleY+(lowest-4f*48f)*scale,ground=getHeight()*.77f;if(bottom>ground){vehicleY-=bottom-ground;velocityY=0;}if(driveInput!=0)wheelSpin+=driveInput*dt*8;if(driveInput!=0&&smoke.size()<18&&Math.random()<.22)smoke.add(new Smoke(getWidth()*.5f+vehicleX-dp(35),base+vehicleY));for(int i=smoke.size()-1;i>=0;i--){Smoke a=smoke.get(i);a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt*.75f;if(a.life<=0)smoke.remove(i);}}
+  ArenaStage(android.content.Context c){super(c);density=getResources().getDisplayMetrics().density;post(tick);}
+  private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float dt=Math.min(.033f,(now-lastTick)/1e9f);lastTick=now;step(dt);postInvalidateOnAnimation();postDelayed(this,16);}};
+  private final class Smoke{float x,y,vx,vy,life;Smoke(float a,float b){x=a;y=b;vx=-dp(12);vy=-dp(22);life=1;}}
+  private float suspensionCompression=0f,suspensionVelocity=0f,chassisAngle=0f,angularVelocity=0f;
+  private void step(float dt){
+   if(builtParts.length()==0)return;
+   dt=Math.min(dt,1f/30f);
+   float drive=driveInput;
+   velocityX+=drive*dp(155)*dt;
+   velocityX*=Math.max(0f,1f-1.45f*dt);
+   vehicleX+=velocityX*dt;
+   vehicleX=Math.max(-getWidth()*.32f,Math.min(getWidth()*.32f,vehicleX));
+   float ground=getHeight()*.77f;
+   float scale=Math.min((getWidth()-dp(80))/(12f*48f),(getHeight()*.52f)/(8f*48f));
+   float base=getHeight()*.67f;
+   float lowest=0f;
+   int wheelCount=0;
+   float wheelBottom=0f;
+   for(int i=0;i<builtParts.length();i++){
+    JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
+    float py=(float)q.optDouble("y",0),ph=(float)q.optDouble("h",0),px=(float)q.optDouble("x",0),pw=(float)q.optDouble("w",0);
+    String shape=q.optString("shape","");
+    if("circle".equals(shape)){wheelCount++;wheelBottom=Math.max(wheelBottom,py+ph*.96f);}
+    else lowest=Math.max(lowest,py+ph);
+   }
+   // Spring-damper support: wheels compress against the floor, then push the chassis back.
+   float wheelContact=base+vehicleY+(wheelBottom-4f*48f)*scale;
+   float chassisContact=base+vehicleY+(lowest-4f*48f)*scale;
+   float penetration=Math.max(0f,wheelContact-ground);
+   float targetCompression=Math.min(dp(18),penetration*.62f);
+   float springForce=(targetCompression-suspensionCompression)*34f;
+   float damperForce=-suspensionVelocity*8.5f;
+   suspensionVelocity+=(springForce+damperForce)*dt;
+   suspensionCompression+=suspensionVelocity*dt;
+   suspensionCompression=Math.max(0f,Math.min(dp(18),suspensionCompression));
+   float supported=wheelCount>0?Math.max(0f,wheelContact-ground):Math.max(0f,chassisContact-ground);
+   velocityY+=dp(520)*dt;
+   if(supported>0f){
+    float spring= supported*22f + suspensionCompression*5f;
+    velocityY-=Math.min(dp(900),spring)*dt;
+    if(velocityY>0)velocityY*=.35f;
+   }
+   vehicleY+=velocityY*dt;
+   if(chassisContact>ground+dp(8)){vehicleY-=Math.min(dp(8),chassisContact-ground-dp(8));if(velocityY>0)velocityY=0;}
+   if(driveInput!=0){wheelSpin+=driveInput*dt*8f;angularVelocity+=driveInput*.12f*dt;}
+   angularVelocity*=Math.max(0f,1f-4f*dt);
+   chassisAngle+=angularVelocity*dt;
+   if(driveInput!=0&&smoke.size()<18&&Math.random()<.22)smoke.add(new Smoke(getWidth()*.5f+vehicleX-dp(35),base+vehicleY));
+   for(int i=smoke.size()-1;i>=0;i--){Smoke z=smoke.get(i);z.x+=z.vx*dt;z.y+=z.vy*dt;z.life-=dt*.75f;if(z.life<=0)smoke.remove(i);}
+  }
   boolean isActive(String k){return active.contains(k);}
   void toggle(String k,String name){if(active.contains(k))active.remove(k);else active.add(k);labels.put(k,name);invalidate();}
   void clearControls(){active.clear();labels.clear();invalidate();}
@@ -68,7 +117,9 @@ public final class TestArenaActivity extends Activity {
    if(builtParts.length()==0){fill(c,0xff526d78);p.setTextSize(dp(15));p.setTextAlign(Paint.Align.CENTER);c.drawText("No parts in Build Room yet",w*.5f,cy,p);}
    else{c.save();c.translate(cx-(12f*48f*scale)*.5f,cy-(8f*48f*scale)*.5f);c.scale(scale,scale);
     for(int i=0;i<builtParts.length();i++){try{JSONObject part=builtParts.getJSONObject(i);float px=(float)part.getDouble("x"),py=(float)part.getDouble("y"),pw=(float)part.getDouble("w"),ph=(float)part.getDouble("h");String id=part.optString("id","part");int rot=part.optInt("rotation",0);c.save();c.rotate(rot,px+pw*.5f,py+ph*.5f);
-      fill(c,0xff263640);\n      boolean wheel=part.optString("shape","").equals("circle");int face=(id.contains("frame")?0xff587887:(wheel||id.contains("track")?0xff8c9a9d:(id.contains("armor")||id.contains("armour")?0xffc18a42:0xff738c95)));fill(c,face);if(wheel){float rr=Math.min(pw,ph)*.46f;c.drawCircle(px+pw*.5f,py+ph*.5f,rr,p);p.setColor(0xffc3d0d2);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(2,rr*.13f));c.drawCircle(px+pw*.5f,py+ph*.5f,rr*.72f,p);p.setStyle(Paint.Style.FILL);c.save();c.rotate(wheelSpin*57.3f,px+pw*.5f,py+ph*.5f);for(int spoke=0;spoke<8;spoke++){double aa=spoke*Math.PI/4;c.drawLine(px+pw*.5f,py+ph*.5f,px+pw*.5f+(float)Math.cos(aa)*rr*.7f,py+ph*.5f+(float)Math.sin(aa)*rr*.7f,p);}c.restore();}else if(id.contains("frame")){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(5,Math.min(pw,ph)*.13f));c.drawRect(px+4,py+4,px+pw-4,py+ph-4,p);p.setStyle(Paint.Style.FILL);}else{c.drawRoundRect(px+3,py+3,px+pw-3,py+ph-3,4,4,p);}\n      fill(c,0xffe6ad4c);float[][] pts={{px+pw*.5f,py},{px+pw,py+ph*.5f},{px+pw*.5f,py+ph},{px,py+ph*.5f}};for(float[] q:pts)c.drawCircle(q[0],q[1],Math.max(2.5f,Math.min(pw,ph)*.055f),p);
+      fill(c,0xff263640);
+      boolean wheel=part.optString("shape","").equals("circle");int face=(id.contains("frame")?0xff587887:(wheel||id.contains("track")?0xff8c9a9d:(id.contains("armor")||id.contains("armour")?0xffc18a42:0xff738c95)));fill(c,face);if(wheel){float rr=Math.min(pw,ph)*.46f;c.drawCircle(px+pw*.5f,py+ph*.5f,rr,p);p.setColor(0xffc3d0d2);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(2,rr*.13f));c.drawCircle(px+pw*.5f,py+ph*.5f,rr*.72f,p);p.setStyle(Paint.Style.FILL);c.save();c.rotate(wheelSpin*57.3f,px+pw*.5f,py+ph*.5f);for(int spoke=0;spoke<8;spoke++){double aa=spoke*Math.PI/4;c.drawLine(px+pw*.5f,py+ph*.5f,px+pw*.5f+(float)Math.cos(aa)*rr*.7f,py+ph*.5f+(float)Math.sin(aa)*rr*.7f,p);}c.restore();}else if(id.contains("frame")){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(5,Math.min(pw,ph)*.13f));c.drawRect(px+4,py+4,px+pw-4,py+ph-4,p);p.setStyle(Paint.Style.FILL);}else{c.drawRoundRect(px+3,py+3,px+pw-3,py+ph-3,4,4,p);}
+      fill(c,0xffe6ad4c);float[][] pts={{px+pw*.5f,py},{px+pw,py+ph*.5f},{px+pw*.5f,py+ph},{px,py+ph*.5f}};for(float[] q:pts)c.drawCircle(q[0],q[1],Math.max(2.5f,Math.min(pw,ph)*.055f),p);
       c.restore();}catch(Exception ignored){}}
     c.restore();}
    p.setTextAlign(Paint.Align.CENTER);
