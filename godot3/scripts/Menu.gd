@@ -1,5 +1,7 @@
 extends Control
 
+var status_label = null
+
 func _ready():
     var bg = ColorRect.new()
     bg.color = Color(0.025, 0.04, 0.065)
@@ -27,6 +29,21 @@ func _ready():
     subtitle.add_color_override("font_color", Color(0.45, 0.78, 0.92))
     add_child(subtitle)
 
+    status_label = Label.new()
+    status_label.text = "Ready"
+    status_label.align = Label.ALIGN_CENTER
+    status_label.anchor_left = 0.0
+    status_label.anchor_right = 1.0
+    status_label.anchor_top = 1.0
+    status_label.anchor_bottom = 1.0
+    status_label.margin_left = 12
+    status_label.margin_right = -12
+    status_label.margin_top = -42
+    status_label.margin_bottom = -12
+    status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    status_label.add_color_override("font_color", Color(1, 0.85, 0.35))
+    add_child(status_label)
+
     var play = Button.new()
     play.text = "PLAY"
     play.rect_min_size = Vector2(260, 72)
@@ -38,14 +55,22 @@ func _ready():
     play.margin_right = 130
     play.margin_top = -20
     play.margin_bottom = 52
+    play.focus_mode = Control.FOCUS_NONE
+    play.mouse_filter = Control.MOUSE_FILTER_STOP
     play.connect("pressed", self, "_play")
     add_child(play)
+    play.raise()
 
 func _play():
+    status_label.text = "PLAY PRESSED - checking Build Room..."
+    if not ResourceLoader.exists("res://scenes/BuildRoom.tscn"):
+        status_label.text = "ERROR: BuildRoom.tscn is missing"
+        return
     var target = load("res://scenes/BuildRoom.tscn")
     if target == null:
-        print("PLAY ERROR: BuildRoom scene could not load")
+        status_label.text = "ERROR: BuildRoom failed to load. Check Godot errors."
         return
+    status_label.text = "Build Room loaded - opening..."
     var err = get_tree().change_scene_to(target)
     if err != OK:
-        print("PLAY ERROR: scene change failed: ", err)
+        status_label.text = "ERROR: Scene change failed (" + str(err) + ")"
