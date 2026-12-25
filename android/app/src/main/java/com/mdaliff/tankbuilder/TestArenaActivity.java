@@ -13,9 +13,21 @@ import java.util.HashSet;
 public final class TestArenaActivity extends Activity {
  private SharedPreferences prefs; private TextView info; private ArenaStage stage;
  private String[] names,ids; private JSONArray builtParts=new JSONArray(), builtJoints=new JSONArray(); private static final String[] KEYS={"A","B","C","D","<",">"};
+
+ private JSONArray connectedAssembly(JSONArray parts,JSONArray joints){
+  if(parts==null||parts.length()==0)return new JSONArray();
+  java.util.HashMap<Integer,java.util.HashSet<Integer>> graph=new java.util.HashMap<>();
+  for(int i=0;i<parts.length();i++){JSONObject p=parts.optJSONObject(i);if(p!=null)graph.put(p.optInt("instance"),new java.util.HashSet<Integer>());}
+  for(int i=0;i<joints.length();i++){JSONObject j=joints.optJSONObject(i);if(j==null)continue;int a=j.optInt("a"),b=j.optInt("b");if(graph.containsKey(a)&&graph.containsKey(b)){graph.get(a).add(b);graph.get(b).add(a);}}
+  java.util.HashSet<Integer> visited=new java.util.HashSet<>(),largest=new java.util.HashSet<>();
+  for(Integer start:graph.keySet()){if(visited.contains(start))continue;java.util.HashSet<Integer> group=new java.util.HashSet<>();java.util.ArrayDeque<Integer> queue=new java.util.ArrayDeque<>();queue.add(start);while(!queue.isEmpty()){int id=queue.removeFirst();if(!visited.add(id))continue;group.add(id);for(Integer next:graph.get(id))if(!visited.contains(next))queue.addLast(next);}if(group.size()>largest.size())largest=group;}
+  JSONArray connected=new JSONArray();for(int i=0;i<parts.length();i++){JSONObject p=parts.optJSONObject(i);if(p!=null&&largest.contains(p.optInt("instance")))connected.put(p);}
+  return connected;
+ }
+
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  private Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);return b;}
- public void onCreate(Bundle b){super.onCreate(b);setRequestedOrientation(0);prefs=getSharedPreferences("arena_controls",0);loadItems();try{JSONObject snap=new JSONObject(NativeBuilder.snapshot());builtParts=snap.optJSONArray("parts");builtJoints=snap.optJSONArray("joints");if(builtParts==null)builtParts=new JSONArray();if(builtJoints==null)builtJoints=new JSONArray();}catch(Exception ignored){}
+ public void onCreate(Bundle b){super.onCreate(b);setRequestedOrientation(0);prefs=getSharedPreferences("arena_controls",0);loadItems();try{JSONObject snap=new JSONObject(NativeBuilder.snapshot());builtParts=snap.optJSONArray("parts");builtJoints=snap.optJSONArray("joints");if(builtParts==null)builtParts=new JSONArray();if(builtJoints==null)builtJoints=new JSONArray();builtParts=connectedAssembly(builtParts,builtJoints);}catch(Exception ignored){}
   FrameLayout root=new FrameLayout(this);stage=new ArenaStage(this);root.addView(stage,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);top.setPadding(dp(8),0,dp(8),0);
   TextView title=new TextView(this);title.setText("TEST ARENA");title.setTextColor(-1);title.setTextSize(18);top.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
@@ -63,16 +75,16 @@ public final class TestArenaActivity extends Activity {
   private void step(float dt){
    if(builtParts.length()==0)return;
    dt=Math.min(dt,1f/60f);engineTime+=dt;
-   final float ground=getHeight()*.77f;
+   final float ground=getHeight()*.80f;
    final float scale=Math.min((getWidth()-dp(80))/(12f*48f),(getHeight()*.52f)/(8f*48f));
    final float pivotX=12f*48f*.5f,pivotY=8f*48f*.5f;
    if(!spawned){float bottom=-Float.MAX_VALUE;for(int si=0;si<builtParts.length();si++){JSONObject q=builtParts.optJSONObject(si);if(q==null)continue;float x=(float)q.optDouble("x",0),y=(float)q.optDouble("y",0),pw=(float)q.optDouble("w",0),ph=(float)q.optDouble("h",0),rot=(float)Math.toRadians(q.optDouble("rotation",0));float cr=(float)Math.cos(rot),sr=(float)Math.sin(rot),pcx=x+pw*.5f,pcy=y+ph*.5f;if("circle".equals(q.optString("shape",""))){float cy0=pivotY+(pcx-pivotX)*sr+(pcy-pivotY)*cr+Math.min(pw,ph)*.46f;bottom=Math.max(bottom,cy0);}else{float[] xx={-pw*.5f,pw*.5f,pw*.5f,-pw*.5f},yy={-ph*.5f,-ph*.5f,ph*.5f,ph*.5f};for(int k=0;k<4;k++)bottom=Math.max(bottom,pivotY+(pcx-pivotX+xx[k])*sr+(pcy-pivotY+yy[k])*cr);}}if(bottom==-Float.MAX_VALUE)bottom=pivotY;baseY=ground-(bottom-pivotY)*scale;spawned=true;}
-   float mass=0f,comX=0f,comY=0f;int wheels=0;
+   float mass=0f,comX=0f,comY=0f;int wheels=0,tracks=0;
    for(int i=0;i<builtParts.length();i++){
     JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
     float x=(float)q.optDouble("x",0),y=(float)q.optDouble("y",0),pw=(float)q.optDouble("w",0),ph=(float)q.optDouble("h",0);
     float m=Math.max(.1f,(float)q.optDouble("mass",1));mass+=m;comX+=(x+pw*.5f)*m;comY+=(y+ph*.5f)*m;
-    if("circle".equals(q.optString("shape","")))wheels++;
+    if("circle".equals(q.optString("shape","")))wheels++;else if(q.optString("id","").contains("track"))tracks++;
    }
    chassisMass=Math.max(.1f,mass);comX/=chassisMass;comY/=chassisMass;
    float bodyW=0f,bodyH=0f;
@@ -82,7 +94,7 @@ public final class TestArenaActivity extends Activity {
    float angle=chassisAngle,ca=(float)Math.cos(angle),sa=(float)Math.sin(angle);
    float originX=getWidth()*.5f+vehicleX-pivotX*scale;
    float originY=baseY+vehicleY-pivotY*scale;
-   float maxPolygonY=-Float.MAX_VALUE,torque=0f,totalSupport=0f;int groundedWheels=0;
+   float maxPolygonY=-Float.MAX_VALUE,trackBottom=-Float.MAX_VALUE,trackCenterX=0f,torque=0f,totalSupport=0f;int groundedWheels=0,groundedTracks=0;
    int wi=0;
    for(int i=0;i<builtParts.length();i++){
     JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
@@ -126,7 +138,7 @@ public final class TestArenaActivity extends Activity {
    if(totalSupport>0f)velocityY-=Math.min(dp(1100),totalSupport/chassisMass)*dt;
    float hullPen=maxPolygonY-ground;
    if(hullPen>0f){vehicleY-=Math.min(hullPen,dp(10));if(velocityY>0f)velocityY=0f;}
-   float driveTorque=driveInput*chassisMass*dp(10)*(groundedWheels>0?1f:.08f);
+   float driveTorque=driveInput*chassisMass*dp(10)*((groundedWheels+groundedTracks)>0?1f:0f);
    bodyAngularVelocity+=(torque+driveTorque)/bodyInertia*dt;
    bodyAngularVelocity*=Math.max(0f,1f-3.2f*dt);
    chassisAngle+=bodyAngularVelocity*dt;
@@ -158,7 +170,7 @@ public final class TestArenaActivity extends Activity {
       c.restore();}catch(Exception ignored){}}
     c.restore();}
    for(int si=0;si<smoke.size();si++){Smoke z=smoke.get(si);int alpha=(int)(Math.max(0f,Math.min(1f,z.life))*105f);p.setColor(Color.argb(alpha,225,235,240));p.setStyle(Paint.Style.FILL);float radius=dp(3)+(1f-z.life)*dp(5);c.drawCircle(z.x,z.y,radius,p);}
-   p.setTextAlign(Paint.Align.LEFT);p.setTextSize(dp(11));p.setColor(0xb51a2932);p.setStyle(Paint.Style.FILL);c.drawRoundRect(dp(10),h*.28f,dp(260),h*.28f+dp(42),dp(8),dp(8),p);p.setColor(Color.WHITE);String contact=groundedWheels>0?"WHEELS CONTACT":"AIR / HULL CONTACT";c.drawText("RIGID BODY  MASS "+String.format(java.util.Locale.US,"%.1f",chassisMass),dp(20),h*.28f+dp(17),p);float comp=0f;for(int si=0;si<wheelSpring.length;si++)comp=Math.max(comp,wheelSpring[si]);c.drawText(contact+"  SPRING "+(int)comp+"px",dp(20),h*.28f+dp(33),p);
+   p.setTextAlign(Paint.Align.LEFT);p.setTextSize(dp(11));p.setColor(0xb51a2932);p.setStyle(Paint.Style.FILL);c.drawRoundRect(dp(10),h*.28f,dp(260),h*.28f+dp(42),dp(8),dp(8),p);p.setColor(Color.WHITE);String contact=(groundedWheels+groundedTracks)>0?(groundedWheels>0?"WHEELS CONTACT":"TRACK CONTACT"):"AIR / HULL CONTACT";c.drawText("RIGID BODY  MASS "+String.format(java.util.Locale.US,"%.1f",chassisMass),dp(20),h*.28f+dp(17),p);float comp=0f;for(int si=0;si<wheelSpring.length;si++)comp=Math.max(comp,wheelSpring[si]);c.drawText(contact+"  SPRING "+(int)comp+"px",dp(20),h*.28f+dp(33),p);
    p.setTextAlign(Paint.Align.CENTER);
    if(!active.isEmpty()){p.setTextSize(dp(11));p.setColor(Color.WHITE);StringBuilder s=new StringBuilder("ACTIVE: ");for(String k:new String[]{"A","B","C","D"})if(active.contains(k))s.append(k).append(" ").append(labels.get(k)).append("   ");c.drawText(s.toString(),w*.5f,h*.90f,p);}
   }
