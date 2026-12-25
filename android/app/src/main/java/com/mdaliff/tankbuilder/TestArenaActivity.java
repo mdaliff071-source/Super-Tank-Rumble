@@ -204,7 +204,7 @@ public final class TestArenaActivity extends Activity {
     }
     // Corner fasteners and tiny specular glints.
     float bolt=Math.max(2.1f,Math.min(4.2f,min*.045f));
-    for(int bx=0;bx<4;bx++){float xx=px+(bx%2==0?bolt*2:pw-bolt*2),yy=py+(bx<2?bolt*2:ph-bolt*2);p.setColor(0xff17242b);c.drawCircle(xx,yy,bolt,p);p.setColor(0xffd3b16a);c.setStrokeWidth(1.2f);c.drawCircle(xx,yy,bolt*.58f,p);p.setColor(0xfff2dfad);c.drawCircle(xx-bolt*.2f,yy-bolt*.2f,Math.max(1,bolt*.16f),p);}
+    for(int bx=0;bx<4;bx++){float xx=px+(bx%2==0?bolt*2:pw-bolt*2),yy=py+(bx<2?bolt*2:ph-bolt*2);p.setColor(0xff17242b);c.drawCircle(xx,yy,bolt,p);p.setColor(0xffd3b16a);p.setStrokeWidth(1.2f);c.drawCircle(xx,yy,bolt*.58f,p);p.setColor(0xfff2dfad);c.drawCircle(xx-bolt*.2f,yy-bolt*.2f,Math.max(1,bolt*.16f),p);}
    }
    // Visible mounting sockets like the Build Room renderer.
    p.setStyle(Paint.Style.FILL);float[][] sockets={{cx,py},{px+pw,cy},{cx,py+ph},{px,cy}};for(float[] z:sockets){p.setColor(0xff191d20);c.drawCircle(z[0],z[1],Math.max(3,min*.055f),p);p.setColor(0xffe8ad4b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1.5f,min*.018f));c.drawCircle(z[0],z[1],Math.max(2.5f,min*.05f),p);p.setStyle(Paint.Style.FILL);p.setColor(0xffffdf9a);c.drawCircle(z[0],z[1],Math.max(1,min*.016f),p);}
