@@ -112,7 +112,7 @@ public final class BuildRoomActivity extends Activity {
   private float midY(MotionEvent e){return (e.getY(0)+e.getY(1))*.5f;}
   @Override public boolean onTouchEvent(MotionEvent e){
    int action=e.getActionMasked();
-   if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;return true;}
+   if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;downHit[0]=0;return true;}
    if(action==MotionEvent.ACTION_POINTER_DOWN&&e.getPointerCount()>=2){
     multiTouch=true;lastAngle=angle(e);lastDistance=Math.max(1,distance(e));lastMidX=midX(e);lastMidY=midY(e);return true;
    }
@@ -132,7 +132,7 @@ public final class BuildRoomActivity extends Activity {
     if(Math.abs(x-downX)+Math.abs(y-downY)>dp(5))dragged=true;
     if(dragged){
      final float sx0=downX,sy0=downY;final int gx=(int)Math.floor(x),gy=(int)Math.floor(y);
-     queueEvent(()->{int hit=NativeBuilder.hitTest(sx0,sy0);if(hit!=0){selectedPartId=hit;NativeBuilder.move(hit,NativeBuilder.screenToGrid(x,y)[0],NativeBuilder.screenToGrid(x,y)[1]);}});
+     queueEvent(()->{int hit=downHit[0];if(hit==0)hit=NativeBuilder.hitTest(sx0,sy0);if(hit!=0){downHit[0]=hit;selectedPartId=hit;int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}});
     }
     return true;
    }
