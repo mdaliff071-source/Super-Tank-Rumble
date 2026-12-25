@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PartCatalog" load_steps=2 format=2]
+
+[ext_resource path="res://scripts/PartCatalog.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+bundle_name = "Workshop Polygon Parts"
+part_ids = PoolStringArray("frame", "white_armour", "yellow_armour", "engine", "wheel", "spring", "track", "battery", "light", "connector")
+categories = PoolStringArray("structure", "armour", "mobility", "mechanical", "utility")
