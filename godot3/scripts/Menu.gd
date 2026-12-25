@@ -4,6 +4,7 @@ func _ready():
     var bg = ColorRect.new()
     bg.color = Color(0.025, 0.04, 0.065)
     bg.set_anchors_and_margins_preset(Control.PRESET_WIDE)
+    bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(bg)
 
     var title = Label.new()
@@ -13,11 +14,10 @@ func _ready():
     title.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     title.margin_bottom = -110
     title.add_color_override("font_color", Color(0.88, 0.95, 1))
-    title.add_font_override("font", _make_font())
     add_child(title)
 
     var subtitle = Label.new()
-    subtitle.text = "BUILD • CONNECT • TEST"
+    subtitle.text = "BUILD  •  CONNECT  •  TEST"
     subtitle.align = Label.ALIGN_CENTER
     subtitle.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     subtitle.margin_top = 285
@@ -38,11 +38,6 @@ func _ready():
     play.margin_bottom = 52
     play.connect("pressed", self, "_play")
     add_child(play)
-
-func _make_font():
-    var font = DynamicFont.new()
-    font.size = 30
-    return font
 
 func _play():
     get_tree().change_scene("res://scenes/BuildRoom.tscn")
