@@ -156,7 +156,7 @@ public final class BuildRoomActivity extends Activity {
     final float x=e.getX(),y=e.getY(),startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;final boolean useHammer=hammerMode;
     queueEvent(()->{
      if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked. Double-tap this joint to loosen.":"Joint loosened; connector will wobble."));return;}}
-     int hit=NativeBuilder.hitTest(startX,startY);
+     int hit=downHit[0];if(hit==0)hit=NativeBuilder.hitTest(startX,startY);
      int[] cell=NativeBuilder.screenToGrid(x,y);
      if(hit!=0){if(moved){int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}else selectedPartId=hit;}
      else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0)selectedPartId=id;}
