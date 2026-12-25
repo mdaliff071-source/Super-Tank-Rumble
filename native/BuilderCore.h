@@ -8,7 +8,7 @@ enum Direction { UP=0, RIGHT=1, DOWN=2, LEFT=3 };
 // Socket coordinates may be on an outer edge or at an interior mounting point.
 struct Socket { int x; int y; Direction direction; };
 struct PartDef { std::string id; int width; int height; float mass; std::vector<Socket> sockets; };
-struct PlacedPart { uint32_t instanceId; std::string definitionId; int x; int y; int rotation; };
+struct PlacedPart { uint32_t instanceId; std::string definitionId; int x; int y; int rotation; // degrees, 0..359 };
 struct Joint { uint32_t a; uint32_t b; Vec2i position; bool strong; };
 struct BuildStats { float totalMass; float centerX; float centerY; int partCount; int connectedGroups; int jointCount; };
 class BuilderCore {
@@ -16,9 +16,9 @@ public:
  bool registerPart(const PartDef& def);
  bool place(const std::string& definitionId,int x,int y,uint32_t* outId=0);
  bool movePart(uint32_t instanceId,int x,int y);
- bool rotatePart(uint32_t instanceId,int quarterTurns);
+ bool rotatePart(uint32_t instanceId,int degrees);
  bool removePart(uint32_t instanceId);
- bool canPlace(const std::string& definitionId,int x,int y,uint32_t ignoreId=0,int quarterTurns=0) const;
+ bool canPlace(const std::string& definitionId,int x,int y,uint32_t ignoreId=0,int degrees=0) const;
  const std::vector<PlacedPart>& parts() const { return parts_; }
  const std::vector<Joint>& joints() const { return joints_; }
  const PartDef* getDefinition(const std::string& id) const;
