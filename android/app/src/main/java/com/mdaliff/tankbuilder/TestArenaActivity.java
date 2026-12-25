@@ -63,61 +63,70 @@ public final class TestArenaActivity extends Activity {
   private void step(float dt){
    if(builtParts.length()==0)return;
    dt=Math.min(dt,1f/60f);
-   float gravity=dp(520), ground=getHeight()*.77f;
-   float scale=Math.min((getWidth()-dp(80))/(12f*48f),(getHeight()*.52f)/(8f*48f));
-   float base=getHeight()*.67f;
-   float minX=Float.MAX_VALUE,maxX=-Float.MAX_VALUE,minY=Float.MAX_VALUE,maxY=-Float.MAX_VALUE;
-   chassisMass=0f; float weightedX=0f,weightedY=0f;
-   int wheelCount=0; float wheelForceSum=0f, torque=0f;
+   final float ground=getHeight()*.77f, base=getHeight()*.67f;
+   final float scale=Math.min((getWidth()-dp(80))/(12f*48f),(getHeight()*.52f)/(8f*48f));
+   final float pivotX=12f*48f*.5f,pivotY=8f*48f*.5f;
+   float mass=0f,comX=0f,comY=0f;int wheels=0;
    for(int i=0;i<builtParts.length();i++){
     JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
     float x=(float)q.optDouble("x",0),y=(float)q.optDouble("y",0),pw=(float)q.optDouble("w",0),ph=(float)q.optDouble("h",0);
-    float m=Math.max(.1f,(float)q.optDouble("mass",1));
-    chassisMass+=m;weightedX+=(x+pw*.5f)*m;weightedY+=(y+ph*.5f)*m;
-    minX=Math.min(minX,x);maxX=Math.max(maxX,x+pw);minY=Math.min(minY,y);maxY=Math.max(maxY,y+ph);
-    if("circle".equals(q.optString("shape",""))&&wheelCount<wheelSpring.length)wheelCount++;
+    float m=Math.max(.1f,(float)q.optDouble("mass",1));mass+=m;comX+=(x+pw*.5f)*m;comY+=(y+ph*.5f)*m;
+    if("circle".equals(q.optString("shape","")))wheels++;
    }
-   if(chassisMass<.1f)chassisMass=1f;
-   float comX=weightedX/chassisMass,comY=weightedY/chassisMass;
-   float width=Math.max(24,maxX-minX)*scale,height=Math.max(24,maxY-minY)*scale;
-   bodyInertia=Math.max(1f,chassisMass*(width*width+height*height)/12f);
-   // Rigid-body integration: mass, centre of mass, linear velocity and angular momentum.
-   float ax=driveInput*dp(115)/chassisMass;
-   velocityX+=ax*dt; velocityX*=Math.max(0f,1f-0.72f*dt);
-   velocityY+=gravity*dt;
-   float supportY=base+vehicleY+(maxY-4f*48f)*scale;
-   float deepest= supportY-ground;
-   float bodyPen=base+vehicleY+(maxY-4f*48f)*scale-ground;
-   float springTorque=0f; wheelForceSum=0f;
+   chassisMass=Math.max(.1f,mass);comX/=chassisMass;comY/=chassisMass;
+   float bodyW=0f,bodyH=0f;
+   for(int i=0;i<builtParts.length();i++){JSONObject q=builtParts.optJSONObject(i);if(q!=null){bodyW=Math.max(bodyW,(float)q.optDouble("x",0)+(float)q.optDouble("w",0));bodyH=Math.max(bodyH,(float)q.optDouble("y",0)+(float)q.optDouble("h",0));}}
+   bodyInertia=Math.max(1f,chassisMass*(bodyW*bodyW+bodyH*bodyH)*scale*scale/12f);
+   velocityX+=driveInput*dp(105)/chassisMass*dt;
+   velocityX*=Math.max(0f,1f-.8f*dt);
+   velocityY+=dp(520)*dt;
+   float angle=chassisAngle,ca=(float)Math.cos(angle),sa=(float)Math.sin(angle);
+   float originX=getWidth()*.5f+vehicleX-pivotX*scale;
+   float originY=base+vehicleY-pivotY*scale;
+   float maxPolygonY=-Float.MAX_VALUE,torque=0f,totalSupport=0f;
    int wi=0;
-   for(int i=0;i<builtParts.length()&&wi<wheelSpring.length;i++){
-    JSONObject q=builtParts.optJSONObject(i);if(q==null||!"circle".equals(q.optString("shape","")))continue;
+   for(int i=0;i<builtParts.length();i++){
+    JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
     float x=(float)q.optDouble("x",0),y=(float)q.optDouble("y",0),pw=(float)q.optDouble("w",0),ph=(float)q.optDouble("h",0);
-    float radius=Math.min(pw,ph)*.46f*scale;
-    float bodyLeft=getWidth()*.5f+vehicleX-12f*48f*scale*.5f;
-    float bodyTop=base+vehicleY-4f*48f*scale;
-    float wheelX=bodyLeft+(x+pw*.5f)*scale;
-    float wheelY=bodyTop+(y+ph*.5f)*scale;
-    float contact=wheelY+radius-ground;
-    float compression=Math.max(0f,Math.min(dp(22),contact));
-    float springK=chassisMass*18f, damping=chassisMass*5.5f;
-    float force=Math.max(0f,compression*springK-wheelSpringVelocity[wi]*damping);
-    wheelSpringVelocity[wi]+=(compression-wheelSpring[wi])*38f*dt;
-    wheelSpring[wi]+=(wheelSpringVelocity[wi])*dt;
-    wheelSpring[wi]=Math.max(0f,Math.min(dp(22),wheelSpring[wi]));
-    if(contact>0f){velocityY-=force/chassisMass*dt;wheelForceSum+=force;
-      float armX=wheelX-(bodyLeft+comX*scale);
-      springTorque+=armX*force*.0009f;
+    float rot=(float)Math.toRadians(q.optDouble("rotation",0))+angle;
+    float cr=(float)Math.cos(rot),sr=(float)Math.sin(rot);
+    float pcx=x+pw*.5f,pcy=y+ph*.5f;
+    if("circle".equals(q.optString("shape",""))){
+     if(wi>=wheelSpring.length)continue;
+     float dx=pcx-pivotX,dy=pcy-pivotY;
+     float wx=originX+(pivotX+dx*ca-dy*sa)*scale;
+     float wy=originY+(pivotY+dx*sa+dy*ca)*scale;
+     float radius=Math.min(pw,ph)*.46f*scale;
+     float penetration=wy+radius-ground;
+     float target=Math.max(0f,Math.min(dp(22),penetration));
+     float k=18f/Math.max(1,wheels),damp=5.5f/Math.max(1,wheels);
+     wheelSpringVelocity[wi]+=(target-wheelSpring[wi])*38f*dt;
+     wheelSpringVelocity[wi]*=Math.max(0f,1f-8f*dt);
+     wheelSpring[wi]+=wheelSpringVelocity[wi]*dt;
+     wheelSpring[wi]=Math.max(0f,Math.min(dp(22),wheelSpring[wi]));
+     if(penetration>0f){
+      float supportAccel=k*wheelSpring[wi]+damp*Math.max(0f,velocityY);
+      float support=supportAccel*chassisMass;
+      totalSupport+=support;
+      torque+=(wx-(getWidth()*.5f+vehicleX))*support*.00065f;
+     }
+     wi++;
+    }else{
+     float[] xs={-pw*.5f,pw*.5f,pw*.5f,-pw*.5f};
+     float[] ys={-ph*.5f,-ph*.5f,ph*.5f,ph*.5f};
+     for(int k=0;k<4;k++){
+      float wx=originX+(pivotX+(pcx-pivotX+xs[k])*cr-(pcy-pivotY+ys[k])*sr)*scale;
+      float wy=originY+(pivotY+(pcx-pivotX+xs[k])*sr+(pcy-pivotY+ys[k])*cr)*scale;
+      maxPolygonY=Math.max(maxPolygonY,wy);
+     }
     }
-    wi++;
    }
-   // Polygon hull contact is a hard stop; wheels carry the load through damped suspension.
-   if(wheelCount==0&&bodyPen>0){vehicleY-=bodyPen; if(velocityY>0)velocityY=0;}
-   else if(wheelForceSum>0&&bodyPen>dp(22)){float correction=Math.min(dp(7),bodyPen-dp(22));vehicleY-=correction;velocityY=Math.min(0f,velocityY);}
-   float driveTorque=driveInput*chassisMass*dp(14);
-   float angularAcceleration=(springTorque+driveTorque)/bodyInertia;
-   bodyAngularVelocity+=angularAcceleration*dt;
-   bodyAngularVelocity*=Math.max(0f,1f-2.8f*dt);
+   if(totalSupport>0f)velocityY-=Math.min(dp(1100),totalSupport/chassisMass)*dt;
+   float hullPen=maxPolygonY-ground;
+   if(hullPen>0f){vehicleY-=Math.min(hullPen,dp(10));if(velocityY>0f)velocityY=0f;}
+   float driveTorque=driveInput*chassisMass*dp(10);
+   bodyAngularVelocity+=(torque+driveTorque)/bodyInertia*dt;
+   bodyAngularVelocity*=Math.max(0f,1f-3.2f*dt);
    chassisAngle+=bodyAngularVelocity*dt;
    vehicleX+=velocityX*dt;vehicleY+=velocityY*dt;
    vehicleX=Math.max(-getWidth()*.32f,Math.min(getWidth()*.32f,vehicleX));
