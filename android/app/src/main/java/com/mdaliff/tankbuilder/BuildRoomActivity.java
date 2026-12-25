@@ -161,7 +161,7 @@ public final class BuildRoomActivity extends Activity {
      int[] cell=NativeBuilder.screenToGrid(x,y);
      if(hit!=0){if(moved){int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}else selectedPartId=hit;}
      else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0)selectedPartId=id;}
-     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  drag to move; two-finger twist to rotate"));
+     String raw=NativeBuilder.stats();int count=0;try{count=new org.json.JSONArray(NativeBuilder.snapshot()).length();}catch(Exception ignored){}final String info="BUILD  •  Parts: "+count+"  •  "+raw.replaceAll("[{}\"\\\\]","");status.post(()->status.setText(info+"  |  drag to move; two-finger twist to rotate"));
     });return true;
    }
    return true;
