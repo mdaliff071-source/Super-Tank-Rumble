@@ -40,10 +40,10 @@ public final class BuildRoomActivity extends Activity {
   scroll.addView(catalogue); root.addView(scroll,new LinearLayout.LayoutParams(dp(184),-1));
   LinearLayout work=new LinearLayout(this); work.setOrientation(LinearLayout.VERTICAL);
   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(6,4,6,4);
-  Button hammer=new Button(this); hammer.setText("HAMMER"); hammer.setOnClickListener(v->{hammerMode=!hammerMode;hammer.setText(hammerMode?"HAMMER ON":"HAMMER");status.setText(hammerMode?"Hammer: tap joint once to lock; double-tap to loosen.":"Hammer tool off.");});
+  Button test=new Button(this); test.setText("TEST ARENA"); test.setOnClickListener(v->startActivity(new android.content.Intent(this,TestArenaActivity.class)));\n  Button hammer=new Button(this); hammer.setText("HAMMER"); hammer.setOnClickListener(v->{hammerMode=!hammerMode;hammer.setText(hammerMode?"HAMMER ON":"HAMMER");status.setText(hammerMode?"Hammer: tap joint once to lock; double-tap to loosen.":"Hammer tool off.");});
   Button rotate=new Button(this); rotate.setText("ROTATE"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
-  bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
+  bar.addView(test);bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a part to select. Two-finger twist rotates smoothly by 1°. ROTATE button = 1°. HAMMER: tap the gold joint.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
