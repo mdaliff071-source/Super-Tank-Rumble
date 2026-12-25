@@ -119,7 +119,7 @@ public final class BuildRoomActivity extends Activity {
    if(action==MotionEvent.ACTION_MOVE){
     if(multiTouch&&e.getPointerCount()>=2){
      float a=angle(e),d=Math.max(1,distance(e)),mx=midX(e),my=midY(e);
-     float delta=a-lastAngle;while(delta>Math.PI)delta-=2*PI;while(delta< -Math.PI)delta+=2*PI;
+     float delta=a-lastAngle;while(delta>Math.PI)delta-=2*(float)Math.PI;while(delta< -Math.PI)delta+=2*(float)Math.PI;
      final float dx=mx-lastMidX,dy=my-lastMidY,factor=d/lastDistance;
      final int selected=selectedPartId;
      queueEvent(()->{
