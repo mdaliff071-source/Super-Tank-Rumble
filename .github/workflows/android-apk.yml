@@ -48,10 +48,10 @@ jobs:
 
       - name: Validate project and export ARMv7 APK
         working-directory: godot3
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
+          sed -i 's|keystore/debug=""|keystore/debug="'"$HOME"'/.android/debug.keystore"|' export_presets.cfg
+          sed -i 's|keystore/debug_user=""|keystore/debug_user="androiddebugkey"|' export_presets.cfg
+          sed -i 's|keystore/debug_password=""|keystore/debug_password="android"|' export_presets.cfg
           GODOT_BIN="$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --path . --editor --quit
