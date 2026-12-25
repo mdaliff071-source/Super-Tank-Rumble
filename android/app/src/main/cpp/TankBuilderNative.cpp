@@ -71,13 +71,13 @@ static void drawPart(const PlacedPart&p,const PartDef&d,float t){
  }else if(id.find("spring")!=std::string::npos||id.find("suspension")!=std::string::npos){
   line(sx(x+w*.5f),sy(y+3),sx(x+w*.5f),sy(y+h-3),4);draw(.28f,.34f,.37f);
   for(int i=0;i<7;i++){float yy=y+h*(.15f+i*.1f);line(sx(x+w*.25f),sy(yy),sx(x+w*.75f),sy(yy+(i%2?4:-4)),3);draw(.72f,.78f,.80f);}
- }else if(id.find("cannon_single_barrel")!=std::string::npos||id.find("cannon_double_barrel")!=std::string::npos||id.find("cannon_triple_barrel")!=std::string::npos){
+ }else if(id.find("cannon")!=std::string::npos||id.find("turret")!=std::string::npos||id.find("launcher")!=std::string::npos||id.find("mortar")!=std::string::npos||id.find("blaster")!=std::string::npos){
   // Decorative cannon assembly only: detailed barrels and mount, no firing logic.
   rect(x+3,y+h*.60f,w-6,h*.28f,.10f,.13f,.15f);
   rect(x+w*.24f,y+h*.48f,w*.48f,h*.38f,.25f,.31f,.34f);
   circ(x+w*.48f,y+h*.64f,std::min(w,h)*.20f,.48f,.54f,.56f);
   ringc(x+w*.48f,y+h*.64f,std::min(w,h)*.20f,3,.78f,.82f,.82f);
-  int barrels=id.find("triple")!=std::string::npos?3:(id.find("double")!=std::string::npos?2:1);
+  int barrels=(id.find("triple")!=std::string::npos||id.find("three")!=std::string::npos)?3:((id.find("double")!=std::string::npos||id.find("twin")!=std::string::npos)?2:1);
   float tubeH=std::max(5.0f,h*.12f),startX=x+w*.43f,endX=x+w*.94f;
   for(int i=0;i<barrels;i++){
    float cy=y+h*.28f+(i-(barrels-1)*.5f)*h*.19f;
