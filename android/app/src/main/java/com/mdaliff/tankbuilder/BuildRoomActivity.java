@@ -106,31 +106,52 @@ public final class BuildRoomActivity extends Activity {
 
  private final class BuilderView extends GLSurfaceView {
   BuilderView(){super(BuildRoomActivity.this);setEGLContextClientVersion(2);setRenderer(new R());setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);}
+  private float angle(MotionEvent e){float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);return (float)Math.atan2(dy,dx);}
+  private float distance(MotionEvent e){float dx=e.getX(1)-e.getX(0),dy=e.getY(1)-e.getY(0);return (float)Math.sqrt(dx*dx+dy*dy);}
+  private float midX(MotionEvent e){return (e.getX(0)+e.getX(1))*.5f;}
+  private float midY(MotionEvent e){return (e.getY(0)+e.getY(1))*.5f;}
   @Override public boolean onTouchEvent(MotionEvent e){
    int action=e.getActionMasked();
    if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;return true;}
-   if(action==MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount()>=2){multiTouch=true;return true;}
+   if(action==MotionEvent.ACTION_POINTER_DOWN&&e.getPointerCount()>=2){
+    multiTouch=true;lastAngle=angle(e);lastDistance=Math.max(1,distance(e));lastMidX=midX(e);lastMidY=midY(e);return true;
+   }
    if(action==MotionEvent.ACTION_MOVE){
-    if(multiTouch)return true;
-    if(Math.abs(e.getX()-downX)+Math.abs(e.getY()-downY)>dp(8))dragged=true;
+    if(multiTouch&&e.getPointerCount()>=2){
+     float a=angle(e),d=Math.max(1,distance(e)),mx=midX(e),my=midY(e);
+     float delta=a-lastAngle;while(delta>Math.PI)delta-=2*PI;while(delta< -Math.PI)delta+=2*PI;
+     final float dx=mx-lastMidX,dy=my-lastMidY,factor=d/lastDistance;
+     final int selected=selectedPartId;
+     queueEvent(()->{
+      NativeBuilder.gestureTransform(dx,dy,factor);
+      if(selected!=0&&Math.abs(delta)>.035f){rotationAccumulator+=delta;if(Math.abs(rotationAccumulator)>.78f){NativeBuilder.rotate(selected,rotationAccumulator>0?1:-1);rotationAccumulator=0;}}
+     });
+     lastAngle=a;lastDistance=d;lastMidX=mx;lastMidY=my;return true;
+    }
+    float x=e.getX(),y=e.getY();
+    if(Math.abs(x-downX)+Math.abs(y-downY)>dp(5))dragged=true;
+    if(dragged){
+     final float sx0=downX,sy0=downY;final int gx=(int)Math.floor(x),gy=(int)Math.floor(y);
+     queueEvent(()->{int hit=NativeBuilder.hitTest(sx0,sy0);if(hit!=0){selectedPartId=hit;NativeBuilder.move(hit,NativeBuilder.screenToGrid(x,y)[0],NativeBuilder.screenToGrid(x,y)[1]);}});
+    }
     return true;
    }
    if(action==MotionEvent.ACTION_POINTER_UP){multiTouch=true;return true;}
    if(action==MotionEvent.ACTION_UP){
-    if(multiTouch){multiTouch=false;return true;}
+    if(multiTouch){multiTouch=false;rotationAccumulator=0;return true;}
     final float x=e.getX(),y=e.getY(),startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;final boolean useHammer=hammerMode;
     queueEvent(()->{
-     if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked strong. Double-tap same joint to loosen.":"Joint loosened; connector will wobble."));return;} }
+     if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked strong. Double-tap same joint to loosen.":"Joint loosened; connector will wobble."));return;}}
      int hit=NativeBuilder.hitTest(startX,startY);
      int[] cell=NativeBuilder.screenToGrid(x,y);
-     if(hit!=0){if(moved)NativeBuilder.move(hit,cell[0],cell[1]);downHit[0]=hit;selectedPartId=hit;}
-     else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0){downHit[0]=id;selectedPartId=id;}}
-     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  select, drag, then use ROTATE"));
+     if(hit!=0){if(!moved)selectedPartId=hit;}
+     else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0)selectedPartId=id;}
+     String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  drag to move; two-finger twist to rotate"));
     });return true;
    }
    return true;
   }
- }
+ } 
  private static final class R implements GLSurfaceView.Renderer {
   public void onSurfaceCreated(GL10 gl,EGLConfig c){NativeBuilder.surfaceCreated();}
   public void onSurfaceChanged(GL10 gl,int w,int h){NativeBuilder.surfaceChanged(w,h);}
