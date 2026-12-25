@@ -58,7 +58,8 @@ void BuilderCore::rebuildJoints(){std::vector<Joint> previous=joints_;joints_.cl
   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
    for(const auto& sb:b->sockets){Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[j].rotation);Vec2i wb{parts_[j].x+rb.x,parts_[j].y+rb.y};Direction db=rotateDirection(sb.direction,parts_[j].rotation);
     int dx=wa.x-wb.x,dy=wa.y-wb.y;
-    if(dx*dx+dy*dy<=12*12&&mod4((int)da-(int)db)==2){
+    int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);
+    if(dx*dx+dy*dy<=socketTolerance*socketTolerance&&mod4((int)da-(int)db)==2){
      Vec2i jointPos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};bool strong=true;
      for(const auto& old:previous)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId){
       int ox=old.position.x-jointPos.x,oy=old.position.y-jointPos.y;
@@ -78,7 +79,7 @@ bool BuilderCore::setJointStateAt(int x,int y,bool strong,int hitRadius){
    for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
     for(const auto& sb:b->sockets){if(mod4((int)da-(int)rotateDirection(sb.direction,parts_[k].rotation))!=2)continue;
      Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[k].rotation);Vec2i wb{parts_[k].x+rb.x,parts_[k].y+rb.y};
-     int sx=wa.x-wb.x,sy=wa.y-wb.y;if(sx*sx+sy*sy>12*12)continue;
+     int sx=wa.x-wb.x,sy=wa.y-wb.y;int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);if(sx*sx+sy*sy>socketTolerance*socketTolerance)continue;
      Vec2i pos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};int hx=pos.x-x,hy=pos.y-y;
      if(hx*hx+hy*hy<=limit2){joints_.push_back(Joint{parts_[i].instanceId,parts_[k].instanceId,pos,strong});return true;}
     }
