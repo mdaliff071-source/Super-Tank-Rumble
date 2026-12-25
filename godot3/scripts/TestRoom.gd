@@ -1,83 +1,75 @@
 extends Node2D
-var chassis
-var wheel_left
-var wheel_right
+var vehicle
 var drive_axis = 0.0
+var cloud_offset = 0.0
 
 func _ready():
-    _build_physics_demo()
+    _make_world()
+    _spawn_saved_build()
     _make_ui()
     set_process(true)
 
 func _draw():
-    draw_rect(Rect2(Vector2.ZERO,Vector2(960,540)),Color(0.035,0.055,0.08),true)
-    draw_rect(Rect2(0,0,960,58),Color(0.07,0.11,0.16),true)
-    for x in range(0,960,32):
-        draw_line(Vector2(x,60),Vector2(x,500),Color(0.10,0.15,0.19,0.35),1)
-    draw_rect(Rect2(0,480,960,60),Color(0.16,0.22,0.25),true)
-    draw_line(Vector2(0,480),Vector2(960,480),Color(0.42,0.72,0.76),4)
-    if chassis!=null and is_instance_valid(chassis):
-        draw_line(chassis.position+Vector2(-70,15),wheel_left.position,Color(0.20,0.88,0.76),5)
-        draw_line(chassis.position+Vector2(70,15),wheel_right.position,Color(0.20,0.88,0.76),5)
+    draw_rect(Rect2(Vector2.ZERO,Vector2(960,540)),Color("#72c9f5"),true)
+    draw_rect(Rect2(0,0,960,365),Color("#8cdbfa"),true)
+    for i in range(4):
+        var x = fposmod(i*270.0-cloud_offset*0.25,1100.0)-70.0
+        _draw_cloud(Vector2(x,95+i%2*75),1.0)
+    draw_rect(Rect2(0,432,960,108),Color("#7c9b45"),true)
+    draw_rect(Rect2(0,432,960,18),Color("#b4d66b"),true)
+    draw_line(Vector2(0,432),Vector2(960,432),Color("#e0f4a0"),4)
+    for x in range(0,960,44):
+        draw_line(Vector2(x,454),Vector2(x+22,540),Color(0.30,0.48,0.22,0.45),2)
+    draw_rect(Rect2(0,0,960,58),Color("#236c9c"),true)
 
-func _build_physics_demo():
+func _draw_cloud(pos,scale_value):
+    var c = Color(1,1,1,0.92)
+    draw_circle(pos,20*scale_value,c)
+    draw_circle(pos+Vector2(22,-10)*scale_value,25*scale_value,c)
+    draw_circle(pos+Vector2(49,0)*scale_value,19*scale_value,c)
+    draw_rect(Rect2(pos+Vector2(0,-1)*scale_value,Vector2(49,20)*scale_value),c,true)
+
+func _make_world():
     var ground = StaticBody2D.new()
-    ground.position = Vector2(480,500)
+    ground.position = Vector2(480,452)
     var shape = CollisionShape2D.new()
     var rect = RectangleShape2D.new()
     rect.extents = Vector2(520,20)
     shape.shape = rect
     ground.add_child(shape)
     add_child(ground)
-    chassis = _make_body("Chassis",Vector2(480,300),PoolVector2Array([Vector2(-112,-28),Vector2(-92,-48),Vector2(92,-48),Vector2(112,-28),Vector2(112,24),Vector2(-112,24)]),Color(0.20,0.56,0.82),3.0)
-    wheel_left = _make_wheel("LeftWheel",Vector2(405,380))
-    wheel_right = _make_wheel("RightWheel",Vector2(555,380))
-    _pin(wheel_left,Vector2(405,380))
-    _pin(wheel_right,Vector2(555,380))
-    var deco = Polygon2D.new()
-    deco.polygon = PoolVector2Array([Vector2(-52,-35),Vector2(30,-35),Vector2(48,-18),Vector2(48,5),Vector2(-52,5)])
-    deco.color = Color(0.72,0.48,0.22)
-    chassis.add_child(deco)
 
-func _make_body(body_name,pos,poly,color,mass_value):
-    var body = RigidBody2D.new()
-    body.name = body_name
-    body.position = pos
-    body.mass = mass_value
-    body.friction = 1.0
-    body.linear_damp = 0.2
-    body.angular_damp = 0.7
-    var visual = Polygon2D.new()
-    visual.polygon = poly
-    visual.color = color
-    body.add_child(visual)
-    var rim = Line2D.new()
-    rim.points = poly
-    rim.closed = true
-    rim.width = 4
-    rim.default_color = Color(0.88,0.94,0.98)
-    body.add_child(rim)
-    var collision = CollisionPolygon2D.new()
-    collision.polygon = poly
-    body.add_child(collision)
-    add_child(body)
-    return body
+func _spawn_saved_build():
+    if BuildData.parts.empty():
+        _make_sample_vehicle()
+        return
+    vehicle = RigidBody2D.new()
+    vehicle.name = "SavedVehicle"
+    vehicle.position = Vector2(480,290)
+    vehicle.mass = max(3.0, float(BuildData.parts.size())*1.2)
+    vehicle.friction = 1.0
+    vehicle.linear_damp = 0.15
+    vehicle.angular_damp = 0.8
+    add_child(vehicle)
+    var origin = Vector2(480,240)
+    for data in BuildData.parts:
+        var part = preload("res://scenes/Part.tscn").instance()
+        part.configure(data.kind,data.label)
+        part.position = data.position-origin
+        part.rotation = data.rotation
+        vehicle.add_child(part)
+        var collision = CollisionPolygon2D.new()
+        collision.polygon = part.shape_points
+        part.add_child(collision)
 
-func _make_wheel(body_name,pos):
-    var points = PoolVector2Array()
-    for i in range(20):
-        var a = PI*2.0*float(i)/20.0
-        points.append(Vector2(cos(a),sin(a))*32)
-    var wheel = _make_body(body_name,pos,points,Color(0.20,0.24,0.28),1.4)
-    return wheel
-
-func _pin(body,anchor):
-    var pin = PinJoint2D.new()
-    pin.position = anchor
-    pin.node_a = chassis.get_path()
-    pin.node_b = body.get_path()
-    pin.softness = 0.08
-    add_child(pin)
+func _make_sample_vehicle():
+    BuildData.parts = [
+        {"kind":"frame","label":"Frame","position":Vector2(420,260),"rotation":0.0},
+        {"kind":"white_armour","label":"White Armour","position":Vector2(420,210),"rotation":0.0},
+        {"kind":"wheel","label":"Wheel","position":Vector2(365,330),"rotation":0.0},
+        {"kind":"wheel","label":"Wheel","position":Vector2(475,330),"rotation":0.0}
+    ]
+    _spawn_saved_build()
 
 func _make_ui():
     var layer = CanvasLayer.new()
@@ -86,35 +78,35 @@ func _make_ui():
     root.set_anchors_and_margins_preset(Control.PRESET_WIDE)
     layer.add_child(root)
     var title = Label.new()
-    title.text = "TEST ROOM  /  2D RIGID-BODY PHYSICS"
+    title.text = "TEST ROOM  /  VEHICLE PHYSICS"
     title.rect_position = Vector2(18,15)
-    title.add_color_override("font_color",Color(0.88,0.95,1))
+    title.add_color_override("font_color",Color.white)
     root.add_child(title)
     _button(root,"BUILD ROOM",Rect2(808,9,134,40),"_back_to_build")
     _button(root,"RESET",Rect2(690,9,108,40),"_reset")
     var left = Button.new()
     left.text = "◀ DRIVE"
-    left.rect_position = Vector2(28,432)
-    left.rect_size = Vector2(150,56)
+    left.rect_position = Vector2(28,454)
+    left.rect_size = Vector2(150,58)
     left.connect("button_down",self,"_set_drive",[-1.0])
     left.connect("button_up",self,"_set_drive",[0.0])
     root.add_child(left)
     var right = Button.new()
     right.text = "DRIVE ▶"
-    right.rect_position = Vector2(190,432)
-    right.rect_size = Vector2(150,56)
+    right.rect_position = Vector2(190,454)
+    right.rect_size = Vector2(150,58)
     right.connect("button_down",self,"_set_drive",[1.0])
     right.connect("button_up",self,"_set_drive",[0.0])
     root.add_child(right)
     var note = Label.new()
-    note.text = "Wheels rotate freely on pin joints. Hold DRIVE to push the chassis."
-    note.rect_position = Vector2(360,450)
-    note.add_color_override("font_color",Color(0.72,0.84,0.91))
+    note.text = "Your saved polygon build is loaded here. Hold DRIVE to move."
+    note.rect_position = Vector2(360,470)
+    note.add_color_override("font_color",Color("#173d50"))
     root.add_child(note)
 
-func _button(parent,text_value,rect,method):
+func _button(parent,caption,rect,method):
     var b = Button.new()
-    b.text = text_value
+    b.text = caption
     b.rect_position = rect.position
     b.rect_size = rect.size
     b.connect("pressed",self,method)
@@ -124,8 +116,9 @@ func _set_drive(axis):
     drive_axis = axis
 
 func _process(delta):
-    if chassis!=null and is_instance_valid(chassis) and drive_axis!=0.0:
-        chassis.apply_central_force(Vector2(drive_axis*620.0,0))
+    cloud_offset += delta*16.0
+    if vehicle != null and is_instance_valid(vehicle) and drive_axis != 0.0:
+        vehicle.apply_central_force(Vector2(drive_axis*780.0,0))
     update()
 
 func _reset():
