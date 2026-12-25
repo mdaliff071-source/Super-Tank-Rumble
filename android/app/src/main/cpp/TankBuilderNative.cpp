@@ -135,9 +135,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_pan
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_gestureTransform(JNIEnv*,jclass,jfloat dx,jfloat dy,jfloat factor){if(factor>.01f&&factor<100)zoom=std::max(.65f,std::min(2.2f,zoom*factor));panX-=dx/zoom;panY-=dy/zoom;}
 
 extern "C" JNIEXPORT jstring JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_snapshot(JNIEnv*e,jclass){
- std::ostringstream o;o<<"[";bool first=true;
+ std::ostringstream o;o<<"{\\"parts\\":[";bool first=true;
  for(const auto&p:core.parts()){const PartDef*d=core.getDefinition(p.definitionId);if(!d)continue;if(!first)o<<",";first=false;
-  o<<"{\"id\":\""<<p.definitionId<<"\",\"x\":"<<p.x<<",\"y\":"<<p.y<<",\"w\":"<<d->width<<",\"h\":"<<d->height<<",\"rotation\":"<<p.rotation<<"}";
+  const bool wheel=p.definitionId.find("wheel")!=std::string::npos||p.definitionId.find("sprocket")!=std::string::npos;
+  const bool engine=p.definitionId.find("engine")!=std::string::npos||p.definitionId.find("motor")!=std::string::npos||p.definitionId.find("generator")!=std::string::npos;
+  o<<"{\\"id\\":\\""<<p.definitionId<<"\\",\\"instance\\":"<<p.instanceId<<",\\"x\\":"<<p.x<<",\\"y\\":"<<p.y<<",\\"w\\":"<<d->width<<",\\"h\\":"<<d->height<<",\\"rotation\\":"<<p.rotation<<",\\"mass\\":"<<d->mass<<",\\"shape\\":\\""<<(wheel?"circle":"polygon")<<"\\",\\"engine\\":"<<(engine?"true":"false")<<"}";
  }
- o<<"]";return e->NewStringUTF(o.str().c_str());
+ o<<"],\\"joints\\":[";first=true;
+ for(const auto&j:core.joints()){if(!first)o<<",";first=false;o<<"{\\"a\\":"<<j.a<<",\\"b\\":"<<j.b<<",\\"x\\":"<<j.position.x<<",\\"y\\":"<<j.position.y<<",\\"strong\\":"<<(j.strong?"true":"false")<<"}";}
+ o<<"]}";return e->NewStringUTF(o.str().c_str());
 }
