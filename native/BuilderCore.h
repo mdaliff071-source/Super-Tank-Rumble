@@ -5,7 +5,7 @@
 namespace builder {
 struct Vec2i { int x; int y; };
 enum Direction { UP=0, RIGHT=1, DOWN=2, LEFT=3 };
-// Socket coordinates are on the part's outer boundary.
+// Socket coordinates may be on an outer edge or at an interior mounting point.
 struct Socket { int x; int y; Direction direction; };
 struct PartDef { std::string id; int width; int height; float mass; std::vector<Socket> sockets; };
 struct PlacedPart { uint32_t instanceId; std::string definitionId; int x; int y; int rotation; };
