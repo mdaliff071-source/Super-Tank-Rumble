@@ -78,13 +78,11 @@ public final class TestArenaActivity extends Activity {
    float bodyW=0f,bodyH=0f;
    for(int i=0;i<builtParts.length();i++){JSONObject q=builtParts.optJSONObject(i);if(q!=null){bodyW=Math.max(bodyW,(float)q.optDouble("x",0)+(float)q.optDouble("w",0));bodyH=Math.max(bodyH,(float)q.optDouble("y",0)+(float)q.optDouble("h",0));}}
    bodyInertia=Math.max(1f,chassisMass*(bodyW*bodyW+bodyH*bodyH)*scale*scale/12f);
-   velocityX+=driveInput*dp(105)/chassisMass*dt;
-   velocityX*=Math.max(0f,1f-.8f*dt);
    velocityY+=dp(520)*dt;
    float angle=chassisAngle,ca=(float)Math.cos(angle),sa=(float)Math.sin(angle);
    float originX=getWidth()*.5f+vehicleX-pivotX*scale;
    float originY=baseY+vehicleY-pivotY*scale;
-   float maxPolygonY=-Float.MAX_VALUE,torque=0f,totalSupport=0f;
+   float maxPolygonY=-Float.MAX_VALUE,torque=0f,totalSupport=0f;int groundedWheels=0;
    int wi=0;
    for(int i=0;i<builtParts.length();i++){
     JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
@@ -105,7 +103,7 @@ public final class TestArenaActivity extends Activity {
      wheelSpringVelocity[wi]*=Math.max(0f,1f-8f*dt);
      wheelSpring[wi]+=wheelSpringVelocity[wi]*dt;
      wheelSpring[wi]=Math.max(0f,Math.min(dp(22),wheelSpring[wi]));
-     if(penetration>0f){
+     if(penetration>0f){groundedWheels++;
       float supportAccel=k*wheelSpring[wi]+damp*Math.max(0f,velocityY);
       float support=supportAccel*chassisMass;
       totalSupport+=support;
@@ -122,10 +120,12 @@ public final class TestArenaActivity extends Activity {
      }
     }
    }
+   velocityX+=driveInput*dp(105)/chassisMass*dt*(groundedWheels>0?1f:.06f);
+   velocityX*=Math.max(0f,1f-.8f*dt);
    if(totalSupport>0f)velocityY-=Math.min(dp(1100),totalSupport/chassisMass)*dt;
    float hullPen=maxPolygonY-ground;
    if(hullPen>0f){vehicleY-=Math.min(hullPen,dp(10));if(velocityY>0f)velocityY=0f;}
-   float driveTorque=driveInput*chassisMass*dp(10);
+   float driveTorque=driveInput*chassisMass*dp(10)*(groundedWheels>0?1f:.08f);
    bodyAngularVelocity+=(torque+driveTorque)/bodyInertia*dt;
    bodyAngularVelocity*=Math.max(0f,1f-3.2f*dt);
    chassisAngle+=bodyAngularVelocity*dt;
