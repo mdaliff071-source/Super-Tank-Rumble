@@ -1,21 +1,19 @@
-# Original Modular Tank Builder — Native Build Room
+# Original Modular Vehicle Workshop
 
-Phone-first original 2D modular vehicle construction project. Current milestone: Build Room source, part catalogue, placement/rotation/move/remove, boundary socket joints, connected groups, mass balance and Android NDK/JNI/OpenGL ES 2 starter layer.
+Phone-first 2D vehicle-construction project.
 
-## Target
-- Android 7.0+ (minSdk 24), ARMv7 32-bit (armeabi-v7a)
-- C++11 native core and JNI bridge
-- OpenGL ES 2 lightweight canvas
+## Godot 3.6.3 project
+A separate polygon-only Godot project is now in [godot3/](godot3/). It opens directly in Build Room and includes a canvas, a part catalogue, polygon-based components, socket placement, a Test Room and a simple rigid-body physics demo. No PNG sprite assets are used by this Godot prototype.
 
-## Scope
-Build Room only. No multiplayer lobby, server, battle mode or APK release in this milestone. Android Gradle project is source scaffolding and has not yet been built or verified as an APK.
+## Existing native Android project
+- Target: Android 7.0+ (minSdk 24), ARMv7 32-bit (armeabi-v7a)
+- C++11 native core, JNI bridge and OpenGL ES 2 starter renderer
+- android/: Java wrapper and native GLES2 source
+- native/: placement, collision, rotation, joints and build statistics
+- tests/: C++ core tests
 
-## Layout
-- native/: C++ placement, collision, rotation, joints and build statistics.
-- assets/part_catalogue.json: all requested part categories and rarity tiers.
-- assets/sprites/: generated transparent game-art atlas source.
-- android/: Java wrapper and JNI/GLES2 native source.
-- tests/: C++ core tests.
+## Android export note
+The Godot project includes an Android ARMv7 export preset. Export templates and Android SDK/JDK configuration are still required to produce an APK. No APK has been built or device-tested by this commit.
 
-## Test
+## Test native core
 Run cmake -S . -B build, cmake --build build, then ctest --test-dir build --output-on-failure.
