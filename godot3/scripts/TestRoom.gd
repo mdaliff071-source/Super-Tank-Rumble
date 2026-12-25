@@ -58,7 +58,9 @@ func _spawn_saved_build():
         vehicle.add_child(part)
         var collision = CollisionPolygon2D.new()
         collision.polygon = part.shape_points
-        part.add_child(collision)
+        collision.position = part.position
+        collision.rotation = part.rotation
+        vehicle.add_child(collision)
 
 func _make_sample_vehicle():
     BuildData.parts = [
