@@ -36,7 +36,7 @@ static Vec2i rotateBoundary(int x,int y,int w,int h,int degrees){
 static float directionDegrees(Direction d){switch(d){case UP:return -90.f;case RIGHT:return 0.f;case DOWN:return 90.f;default:return 180.f;}}
 static bool oppositeDirections(Direction a,int ra,Direction b,int rb){
  float diff=std::fmod(directionDegrees(a)+ra-directionDegrees(b)-rb+540.f,360.f)-180.f;
- return std::fabs(std::fabs(diff)-180.f)<8.f;
+ return std::fabs(std::fabs(diff)-180.f)<35.f;
 }
 const PartDef* BuilderCore::getDefinition(const std::string& id)const{for(const auto& d:definitions_)if(d.id==id)return &d;return 0;}
 int BuilderCore::widthAt(const PartDef& d,int r)const{(void)r;return d.width;}
@@ -44,7 +44,12 @@ int BuilderCore::heightAt(const PartDef& d,int r)const{(void)r;return d.height;}
 bool BuilderCore::registerPart(const PartDef& d){
  if(d.id.empty()||d.width<1||d.height<1||d.mass<0||getDefinition(d.id))return false;
  for(const auto& s:d.sockets){if(s.x<0||s.x>d.width||s.y<0||s.y>d.height)return false;
-  if(s.direction<UP||s.direction>LEFT)return false;}
+  if(s.direction<UP||s.direction>LEFT)return false;
+  const bool onBoundary=s.x==0||s.x==d.width||s.y==0||s.y==d.height;
+  if(onBoundary){
+   const bool facesOutward=(s.x==0&&s.direction==LEFT)||(s.x==d.width&&s.direction==RIGHT)||(s.y==0&&s.direction==UP)||(s.y==d.height&&s.direction==DOWN);
+   if(!facesOutward)return false;
+  }}
  definitions_.push_back(d);return true;
 }
 bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int rotation)const{
@@ -65,7 +70,7 @@ void BuilderCore::rebuildJoints(){std::vector<Joint> previous=joints_;joints_.cl
   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=sa.direction;
    for(const auto& sb:b->sockets){Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[j].rotation);Vec2i wb{parts_[j].x+rb.x,parts_[j].y+rb.y};Direction db=sb.direction;
     int dx=wa.x-wb.x,dy=wa.y-wb.y;
-    int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);
+    int socketTolerance=std::max(16,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/3);
     if(dx*dx+dy*dy<=socketTolerance*socketTolerance&&oppositeDirections(da,parts_[i].rotation,db,parts_[j].rotation)){
      Vec2i jointPos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};bool strong=true;
      for(const auto& old:previous)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId){
