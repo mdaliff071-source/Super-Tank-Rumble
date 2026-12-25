@@ -25,8 +25,8 @@ public final class TestArenaActivity extends Activity {
   LinearLayout bottom=new LinearLayout(this);bottom.setPadding(dp(8),dp(4),dp(8),dp(6));bottom.setGravity(Gravity.CENTER_VERTICAL);
   LinearLayout abcd=new LinearLayout(this);for(String k:new String[]{"A","B","C","D"}){Button x=btn(k);x.setTextSize(19);x.setOnClickListener(v->press(k));abcd.addView(x,new LinearLayout.LayoutParams(dp(52),dp(54)));}bottom.addView(abcd,new LinearLayout.LayoutParams(0,-2,1));
   TextView wl=new TextView(this);wl.setText("DRIVE ");wl.setTextColor(-1);bottom.addView(wl);
-  Button l=btn("<");l.setTextSize(22);l.setOnClickListener(v->drive(-1));bottom.addView(l,new LinearLayout.LayoutParams(dp(58),dp(58)));
-  Button r=btn(">");r.setTextSize(22);r.setOnClickListener(v->drive(1));bottom.addView(r,new LinearLayout.LayoutParams(dp(58),dp(58)));
+  Button l=btn("<");l.setTextSize(22);l.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_DOWN){stage.drive(-1);return true;}if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){stage.drive(0);return true;}return true;});bottom.addView(l,new LinearLayout.LayoutParams(dp(58),dp(58)));
+  Button r=btn(">");r.setTextSize(22);r.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_DOWN){stage.drive(1);return true;}if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){stage.drive(0);return true;}return true;});bottom.addView(r,new LinearLayout.LayoutParams(dp(58),dp(58)));
   root.addView(bottom,new FrameLayout.LayoutParams(-1,dp(72),Gravity.BOTTOM));setContentView(root);
  }
  private void loadItems(){try{
