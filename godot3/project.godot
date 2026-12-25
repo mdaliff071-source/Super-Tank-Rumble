@@ -14,6 +14,7 @@ window/handheld/orientation=1
 
 [rendering]
 quality/driver/driver_name="GLES2"
+vram_compression/import_etc=true
 environment/default_clear_color=Color(0.025, 0.04, 0.065, 1)
 
 [physics]
