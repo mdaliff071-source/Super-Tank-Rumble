@@ -70,7 +70,7 @@ public final class TestArenaActivity extends Activity {
   private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float elapsed=Math.min(.05f,(now-lastTick)/1e9f);lastTick=now;accumulator+=elapsed;int steps=0;while(accumulator>=1f/60f&&steps<3){step(1f/60f);accumulator-=1f/60f;steps++;}if(steps==3)accumulator=0f;postInvalidateOnAnimation();postDelayed(this,16);}};
   private final class Smoke{float x,y,vx,vy,life;Smoke(float a,float b){x=a;y=b;vx=-dp(12);vy=-dp(22);life=1;}}
   private float suspensionCompression=0f,suspensionVelocity=0f,chassisAngle=0f,angularVelocity=0f;
-  private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f,baseY=0f;private boolean spawned=false;private int groundedWheels=0,totalWheels=0;
+  private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f,baseY=0f;private boolean spawned=false;private int groundedWheels=0,groundedTracks=0,totalWheels=0;
   private float[] wheelSpring=new float[32],wheelSpringVelocity=new float[32];
   private void step(float dt){
    if(builtParts.length()==0)return;
@@ -134,7 +134,7 @@ public final class TestArenaActivity extends Activity {
     }
    }
    if(tracks>0&&trackBottom>=ground-dp(3)){groundedTracks=tracks;float trackSupport=chassisMass*dp(520);totalSupport+=trackSupport;torque+=(trackCenterX-(getWidth()*.5f+vehicleX))*trackSupport*.00065f;}
-   this.totalWheels=wheels;this.groundedWheels=groundedWheels;
+   this.totalWheels=wheels;this.groundedWheels=groundedWheels;this.groundedTracks=groundedTracks;
    velocityX+=driveInput*dp(105)/chassisMass*dt*((groundedWheels+groundedTracks)>0?1f:0f);
    velocityX*=Math.max(0f,1f-.8f*dt);
    if(totalSupport>0f)velocityY-=Math.min(dp(1100),totalSupport/chassisMass)*dt;
@@ -217,7 +217,6 @@ public final class TestArenaActivity extends Activity {
    else{c.save();c.rotate((float)Math.toDegrees(chassisAngle),cx,cy);c.translate(cx-(12f*48f*scale)*.5f,cy-(8f*48f*scale)*.5f);c.scale(scale,scale);
     int wheelDrawIndex=0;
     for(int i=0;i<builtParts.length();i++){try{JSONObject part=builtParts.getJSONObject(i);float px=(float)part.getDouble("x"),py=(float)part.getDouble("y"),pw=(float)part.getDouble("w"),ph=(float)part.getDouble("h");String id=part.optString("id","part");boolean wheel=part.optString("shape","").equals("circle");if(wheel&&wheelDrawIndex<wheelSpring.length){py-=wheelSpring[wheelDrawIndex]/Math.max(.01f,scale)*.55f;wheelDrawIndex++;}c.save();c.rotate(part.optInt("rotation",0),px+pw*.5f,py+ph*.5f);drawArenaPart(c,part,px,py,pw,ph,id,wheel);c.restore();}catch(Exception ignored){}}
-    c.restore();}catch(Exception ignored){}}
     c.restore();}
    for(int si=0;si<smoke.size();si++){Smoke z=smoke.get(si);int alpha=(int)(Math.max(0f,Math.min(1f,z.life))*105f);p.setColor(Color.argb(alpha,225,235,240));p.setStyle(Paint.Style.FILL);float radius=dp(3)+(1f-z.life)*dp(5);c.drawCircle(z.x,z.y,radius,p);}
    p.setTextAlign(Paint.Align.LEFT);p.setTextSize(dp(11));p.setColor(0xb51a2932);p.setStyle(Paint.Style.FILL);c.drawRoundRect(dp(10),h*.28f,dp(260),h*.28f+dp(42),dp(8),dp(8),p);p.setColor(Color.WHITE);String contact=(groundedWheels+groundedTracks)>0?(groundedWheels>0?"WHEELS CONTACT":"TRACK CONTACT"):"AIR / HULL CONTACT";c.drawText("RIGID BODY  MASS "+String.format(java.util.Locale.US,"%.1f",chassisMass),dp(20),h*.28f+dp(17),p);float comp=0f;for(int si=0;si<wheelSpring.length;si++)comp=Math.max(comp,wheelSpring[si]);c.drawText(contact+"  SPRING "+(int)comp+"px",dp(20),h*.28f+dp(33),p);
