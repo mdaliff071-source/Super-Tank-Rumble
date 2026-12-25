@@ -94,8 +94,10 @@ public final class TestArenaActivity extends Activity {
     JSONObject q=builtParts.optJSONObject(i);if(q==null||!"circle".equals(q.optString("shape","")))continue;
     float x=(float)q.optDouble("x",0),y=(float)q.optDouble("y",0),pw=(float)q.optDouble("w",0),ph=(float)q.optDouble("h",0);
     float radius=Math.min(pw,ph)*.46f*scale;
-    float wheelX=base*0f+getWidth()*.5f+vehicleX+(x+pw*.5f-comX)*scale;
-    float wheelY=base+vehicleY+(y+ph*.5f-comY)*scale;
+    float bodyLeft=getWidth()*.5f+vehicleX-12f*48f*scale*.5f;
+    float bodyTop=base+vehicleY-4f*48f*scale;
+    float wheelX=bodyLeft+(x+pw*.5f)*scale;
+    float wheelY=bodyTop+(y+ph*.5f)*scale;
     float contact=wheelY+radius-ground;
     float compression=Math.max(0f,Math.min(dp(22),contact));
     float springK=chassisMass*18f, damping=chassisMass*5.5f;
@@ -104,7 +106,7 @@ public final class TestArenaActivity extends Activity {
     wheelSpring[wi]+=(wheelSpringVelocity[wi])*dt;
     wheelSpring[wi]=Math.max(0f,Math.min(dp(22),wheelSpring[wi]));
     if(contact>0f){velocityY-=force/chassisMass*dt;wheelForceSum+=force;
-      float armX=(wheelX-(getWidth()*.5f+vehicleX));
+      float armX=wheelX-(bodyLeft+comX*scale);
       springTorque+=armX*force*.0009f;
     }
     wi++;
@@ -135,9 +137,10 @@ public final class TestArenaActivity extends Activity {
    float cx=w*.5f+vehicleX,cy=h*.67f+vehicleY,scale=Math.min((w-dp(80))/(12f*48f),(h*.52f)/(8f*48f));
    if(builtParts.length()==0){fill(c,0xff526d78);p.setTextSize(dp(15));p.setTextAlign(Paint.Align.CENTER);c.drawText("No parts in Build Room yet",w*.5f,cy,p);}
    else{c.save();c.rotate((float)Math.toDegrees(chassisAngle),cx,cy);c.translate(cx-(12f*48f*scale)*.5f,cy-(8f*48f*scale)*.5f);c.scale(scale,scale);
-    for(int i=0;i<builtParts.length();i++){try{JSONObject part=builtParts.getJSONObject(i);float px=(float)part.getDouble("x"),py=(float)part.getDouble("y"),pw=(float)part.getDouble("w"),ph=(float)part.getDouble("h");String id=part.optString("id","part");int rot=part.optInt("rotation",0);c.save();c.rotate(rot,px+pw*.5f,py+ph*.5f);
+    int wheelDrawIndex=0;
+    for(int i=0;i<builtParts.length();i++){try{JSONObject part=builtParts.getJSONObject(i);float px=(float)part.getDouble("x"),py=(float)part.getDouble("y"),pw=(float)part.getDouble("w"),ph=(float)part.getDouble("h");String id=part.optString("id","part");int rot=part.optInt("rotation",0);boolean wheel=part.optString("shape","").equals("circle");if(wheel&&wheelDrawIndex<wheelSpring.length){py-=wheelSpring[wheelDrawIndex]/Math.max(.01f,scale)*.55f;wheelDrawIndex++;}c.save();c.rotate(rot,px+pw*.5f,py+ph*.5f);
       fill(c,0xff263640);
-      boolean wheel=part.optString("shape","").equals("circle");int face=(id.contains("frame")?0xff587887:(wheel||id.contains("track")?0xff8c9a9d:(id.contains("armor")||id.contains("armour")?0xffc18a42:0xff738c95)));fill(c,face);if(wheel){float rr=Math.min(pw,ph)*.46f;c.drawCircle(px+pw*.5f,py+ph*.5f,rr,p);p.setColor(0xffc3d0d2);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(2,rr*.13f));c.drawCircle(px+pw*.5f,py+ph*.5f,rr*.72f,p);p.setStyle(Paint.Style.FILL);c.save();c.rotate(wheelSpin*57.3f,px+pw*.5f,py+ph*.5f);for(int spoke=0;spoke<8;spoke++){double aa=spoke*Math.PI/4;c.drawLine(px+pw*.5f,py+ph*.5f,px+pw*.5f+(float)Math.cos(aa)*rr*.7f,py+ph*.5f+(float)Math.sin(aa)*rr*.7f,p);}c.restore();}else if(id.contains("frame")){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(5,Math.min(pw,ph)*.13f));c.drawRect(px+4,py+4,px+pw-4,py+ph-4,p);p.setStyle(Paint.Style.FILL);}else{c.drawRoundRect(px+3,py+3,px+pw-3,py+ph-3,4,4,p);}
+      int face=(id.contains("frame")?0xff587887:(wheel||id.contains("track")?0xff8c9a9d:(id.contains("armor")||id.contains("armour")?0xffc18a42:0xff738c95)));fill(c,face);if(wheel){float rr=Math.min(pw,ph)*.46f;c.drawCircle(px+pw*.5f,py+ph*.5f,rr,p);p.setColor(0xffc3d0d2);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(2,rr*.13f));c.drawCircle(px+pw*.5f,py+ph*.5f,rr*.72f,p);p.setStyle(Paint.Style.FILL);c.save();c.rotate(wheelSpin*57.3f,px+pw*.5f,py+ph*.5f);for(int spoke=0;spoke<8;spoke++){double aa=spoke*Math.PI/4;c.drawLine(px+pw*.5f,py+ph*.5f,px+pw*.5f+(float)Math.cos(aa)*rr*.7f,py+ph*.5f+(float)Math.sin(aa)*rr*.7f,p);}c.restore();}else if(id.contains("frame")){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(5,Math.min(pw,ph)*.13f));c.drawRect(px+4,py+4,px+pw-4,py+ph-4,p);p.setStyle(Paint.Style.FILL);}else{c.drawRoundRect(px+3,py+3,px+pw-3,py+ph-3,4,4,p);}
       fill(c,0xffe6ad4c);float[][] pts={{px+pw*.5f,py},{px+pw,py+ph*.5f},{px+pw*.5f,py+ph},{px,py+ph*.5f}};for(float[] q:pts)c.drawCircle(q[0],q[1],Math.max(2.5f,Math.min(pw,ph)*.055f),p);
       c.restore();}catch(Exception ignored){}}
     c.restore();}
