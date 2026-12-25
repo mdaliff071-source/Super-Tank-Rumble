@@ -70,7 +70,7 @@ void BuilderCore::rebuildJoints(){std::vector<Joint> previous=joints_;joints_.cl
   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=sa.direction;
    for(const auto& sb:b->sockets){Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[j].rotation);Vec2i wb{parts_[j].x+rb.x,parts_[j].y+rb.y};Direction db=sb.direction;
     int dx=wa.x-wb.x,dy=wa.y-wb.y;
-    int socketTolerance=std::max(16,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/3);
+    int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);
     if(dx*dx+dy*dy<=socketTolerance*socketTolerance&&oppositeDirections(da,parts_[i].rotation,db,parts_[j].rotation)){
      Vec2i jointPos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};bool strong=true;
      for(const auto& old:previous)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId){
