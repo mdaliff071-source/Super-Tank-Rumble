@@ -43,7 +43,7 @@ public final class BuildRoomActivity extends Activity {
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
   bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
-  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Select a part, tap to place, drag to move. Select it and use ROTATE to turn it.");status.setPadding(10,8,10,8);work.addView(status);
+  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a part to select. Rotate: touch with 2 fingers and twist. ROTATE button = 90°. HAMMER: tap the gold joint.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
  }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
@@ -112,7 +112,7 @@ public final class BuildRoomActivity extends Activity {
   private float midY(MotionEvent e){return (e.getY(0)+e.getY(1))*.5f;}
   @Override public boolean onTouchEvent(MotionEvent e){
    int action=e.getActionMasked();
-   if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;downHit[0]=0;return true;}
+   if(action==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragged=false;multiTouch=false;downHit[0]=0;final float tx=downX,ty=downY;queueEvent(()->{int hit=NativeBuilder.hitTest(tx,ty);if(hit!=0)selectedPartId=hit;});return true;}
    if(action==MotionEvent.ACTION_POINTER_DOWN&&e.getPointerCount()>=2){
     multiTouch=true;lastAngle=angle(e);lastDistance=Math.max(1,distance(e));lastMidX=midX(e);lastMidY=midY(e);return true;
    }
@@ -125,7 +125,7 @@ public final class BuildRoomActivity extends Activity {
      final int selected=selectedPartId;
      queueEvent(()->{
       NativeBuilder.gestureTransform(dx,dy,factor);
-      if(selected!=0&&Math.abs(rotationDelta)>.035f){rotationAccumulator+=rotationDelta;if(Math.abs(rotationAccumulator)>.78f){NativeBuilder.rotate(selected,rotationAccumulator>0?1:-1);rotationAccumulator=0;}}
+      if(selected!=0&&Math.abs(rotationDelta)>.035f){rotationAccumulator+=rotationDelta;if(Math.abs(rotationAccumulator)>.55f){NativeBuilder.rotate(selected,rotationAccumulator>0?1:-1);rotationAccumulator=0;}}
      });
      lastAngle=a;lastDistance=d;lastMidX=mx;lastMidY=my;return true;
     }
@@ -143,7 +143,7 @@ public final class BuildRoomActivity extends Activity {
     if(multiTouch){multiTouch=false;rotationAccumulator=0;return true;}
     final float x=e.getX(),y=e.getY(),startX=downX,startY=downY;final boolean moved=dragged;final String partToPlace=selectedId;final boolean useHammer=hammerMode;
     queueEvent(()->{
-     if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked strong. Double-tap same joint to loosen.":"Joint loosened; connector will wobble."));return;}}
+     if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked. Double-tap this joint to loosen.":"Joint loosened; connector will wobble."));return;}}
      int hit=NativeBuilder.hitTest(startX,startY);
      int[] cell=NativeBuilder.screenToGrid(x,y);
      if(hit!=0){if(!moved)selectedPartId=hit;}
