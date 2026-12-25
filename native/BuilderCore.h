@@ -22,7 +22,7 @@ public:
  const std::vector<PlacedPart>& parts() const { return parts_; }
  const std::vector<Joint>& joints() const { return joints_; }
  const PartDef* getDefinition(const std::string& id) const;
- bool setJointStateAt(int x,int y,bool strong);
+ bool setJointStateAt(int x,int y,bool strong,int hitRadius=12);
  BuildStats stats() const;
  void clear();
 private:
