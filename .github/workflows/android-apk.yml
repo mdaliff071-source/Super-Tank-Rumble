@@ -1,0 +1,68 @@
+name: Build Android ARMv7 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "godot3/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+
+      - name: Download Godot 3.6.3 editor and export templates
+        run: |
+          mkdir -p "$HOME/godot" "$HOME/.local/share/godot/templates/3.6.3.stable"
+          curl -fL "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_linux_headless.64.zip" -o "$HOME/godot/editor.zip"
+          unzip -o "$HOME/godot/editor.zip" -d "$HOME/godot"
+          curl -fL "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_export_templates.tpz" -o "$HOME/godot/templates.tpz"
+          unzip -o "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
+          cp -a "$HOME/godot/templates/templates/." "$HOME/.local/share/godot/templates/3.6.3.stable/"
+
+      - name: Create temporary Android debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 9999 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Validate project and export ARMv7 APK
+        working-directory: godot3
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: |
+          GODOT_BIN="$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --path . --editor --quit
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-debug "Android ARMv7" build/polygon-workshop-armv7.apk
+          test -s build/polygon-workshop-armv7.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: polygon-workshop-armv7-apk
+          path: godot3/build/polygon-workshop-armv7.apk
+          if-no-files-found: error
+          retention-days: 14
