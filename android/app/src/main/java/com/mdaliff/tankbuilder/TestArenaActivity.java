@@ -58,7 +58,7 @@ public final class TestArenaActivity extends Activity {
   private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float elapsed=Math.min(.05f,(now-lastTick)/1e9f);lastTick=now;accumulator+=elapsed;int steps=0;while(accumulator>=1f/60f&&steps<3){step(1f/60f);accumulator-=1f/60f;steps++;}if(steps==3)accumulator=0f;postInvalidateOnAnimation();postDelayed(this,16);}};
   private final class Smoke{float x,y,vx,vy,life;Smoke(float a,float b){x=a;y=b;vx=-dp(12);vy=-dp(22);life=1;}}
   private float suspensionCompression=0f,suspensionVelocity=0f,chassisAngle=0f,angularVelocity=0f;
-  private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f,baseY=0f;private boolean spawned=false;
+  private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f,baseY=0f;private boolean spawned=false;private int groundedWheels=0,totalWheels=0;
   private float[] wheelSpring=new float[32],wheelSpringVelocity=new float[32];
   private void step(float dt){
    if(builtParts.length()==0)return;
@@ -120,6 +120,7 @@ public final class TestArenaActivity extends Activity {
      }
     }
    }
+   this.totalWheels=wheels;this.groundedWheels=groundedWheels;
    velocityX+=driveInput*dp(105)/chassisMass*dt*(groundedWheels>0?1f:.06f);
    velocityX*=Math.max(0f,1f-.8f*dt);
    if(totalSupport>0f)velocityY-=Math.min(dp(1100),totalSupport/chassisMass)*dt;
@@ -154,6 +155,7 @@ public final class TestArenaActivity extends Activity {
       fill(c,0xffe6ad4c);float[][] pts={{px+pw*.5f,py},{px+pw,py+ph*.5f},{px+pw*.5f,py+ph},{px,py+ph*.5f}};for(float[] q:pts)c.drawCircle(q[0],q[1],Math.max(2.5f,Math.min(pw,ph)*.055f),p);
       c.restore();}catch(Exception ignored){}}
     c.restore();}
+   p.setTextAlign(Paint.Align.LEFT);p.setTextSize(dp(11));p.setColor(0xb51a2932);p.setStyle(Paint.Style.FILL);c.drawRoundRect(dp(10),h*.28f,dp(260),h*.28f+dp(42),dp(8),dp(8),p);p.setColor(Color.WHITE);String contact=groundedWheels>0?"WHEELS CONTACT":"AIR / HULL CONTACT";c.drawText("RIGID BODY  MASS "+String.format(java.util.Locale.US,"%.1f",chassisMass),dp(20),h*.28f+dp(17),p);float comp=0f;for(int si=0;si<wheelSpring.length;si++)comp=Math.max(comp,wheelSpring[si]);c.drawText(contact+"  SPRING "+(int)comp+"px",dp(20),h*.28f+dp(33),p);
    p.setTextAlign(Paint.Align.CENTER);
    if(!active.isEmpty()){p.setTextSize(dp(11));p.setColor(Color.WHITE);StringBuilder s=new StringBuilder("ACTIVE: ");for(String k:new String[]{"A","B","C","D"})if(active.contains(k))s.append(k).append(" ").append(labels.get(k)).append("   ");c.drawText(s.toString(),w*.5f,h*.90f,p);}
   }
