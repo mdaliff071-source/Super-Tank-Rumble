@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "coordinateSystem": "integer grid; sockets are on outer boundaries and connect only at matching world coordinates with opposing directions",
+  "coordinateSystem": "Integer grid with degree-rotated sockets; interior mounts are supported.",
   "rarities": [
     "Common",
     "Uncommon",
@@ -2320,6 +2320,45 @@
           ],
           "spriteAtlas": "sprites/tank_icon.png",
           "spriteHint": "stealth_module"
+        }
+      ]
+    },
+    {
+      "id": "cannons",
+      "title": "Cannon Decorations",
+      "items": [
+        {
+          "id": "cannon_single_barrel",
+          "name": "Single Barrel Cannon (1)",
+          "rarity": "Rare",
+          "mass": 1.8,
+          "gridWidth": 2,
+          "gridHeight": 1,
+          "rotatable": true,
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "cannon_single_barrel"
+        },
+        {
+          "id": "cannon_double_barrel",
+          "name": "Twin Barrel Cannon (2)",
+          "rarity": "Epic",
+          "mass": 2.6,
+          "gridWidth": 2,
+          "gridHeight": 2,
+          "rotatable": true,
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "cannon_double_barrel"
+        },
+        {
+          "id": "cannon_triple_barrel",
+          "name": "Triple Barrel Cannon (3)",
+          "rarity": "Mythic",
+          "mass": 3.4,
+          "gridWidth": 2,
+          "gridHeight": 2,
+          "rotatable": true,
+          "spriteAtlas": "sprites/tank_icon.png",
+          "spriteHint": "cannon_triple_barrel"
         }
       ]
     },
