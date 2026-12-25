@@ -155,6 +155,7 @@ public final class TestArenaActivity extends Activity {
       fill(c,0xffe6ad4c);float[][] pts={{px+pw*.5f,py},{px+pw,py+ph*.5f},{px+pw*.5f,py+ph},{px,py+ph*.5f}};for(float[] q:pts)c.drawCircle(q[0],q[1],Math.max(2.5f,Math.min(pw,ph)*.055f),p);
       c.restore();}catch(Exception ignored){}}
     c.restore();}
+   for(int si=0;si<smoke.size();si++){Smoke z=smoke.get(si);int alpha=(int)(Math.max(0f,Math.min(1f,z.life))*105f);p.setColor(Color.argb(alpha,225,235,240));p.setStyle(Paint.Style.FILL);float radius=dp(3)+(1f-z.life)*dp(5);c.drawCircle(z.x,z.y,radius,p);}
    p.setTextAlign(Paint.Align.LEFT);p.setTextSize(dp(11));p.setColor(0xb51a2932);p.setStyle(Paint.Style.FILL);c.drawRoundRect(dp(10),h*.28f,dp(260),h*.28f+dp(42),dp(8),dp(8),p);p.setColor(Color.WHITE);String contact=groundedWheels>0?"WHEELS CONTACT":"AIR / HULL CONTACT";c.drawText("RIGID BODY  MASS "+String.format(java.util.Locale.US,"%.1f",chassisMass),dp(20),h*.28f+dp(17),p);float comp=0f;for(int si=0;si<wheelSpring.length;si++)comp=Math.max(comp,wheelSpring[si]);c.drawText(contact+"  SPRING "+(int)comp+"px",dp(20),h*.28f+dp(33),p);
    p.setTextAlign(Paint.Align.CENTER);
    if(!active.isEmpty()){p.setTextSize(dp(11));p.setColor(Color.WHITE);StringBuilder s=new StringBuilder("ACTIVE: ");for(String k:new String[]{"A","B","C","D"})if(active.contains(k))s.append(k).append(" ").append(labels.get(k)).append("   ");c.drawText(s.toString(),w*.5f,h*.90f,p);}
