@@ -12,7 +12,7 @@
 using namespace builder;
 static BuilderCore core;
 static uint32_t selectedId=0;
-static GLuint program=0;
+static GLuint program=0,vbo=0;
 static GLint mvpLoc=-1,colorLoc=-1;
 static int viewW=1,viewH=1;
 static float zoom=1.0f,panX=0,panY=0;
@@ -27,14 +27,14 @@ static float now(){timespec ts;clock_gettime(CLOCK_MONOTONIC,&ts);return ts.tv_s
 static GLuint shader(GLenum type,const char*src){GLuint s=glCreateShader(type);glShaderSource(s,1,&src,0);glCompileShader(s);GLint ok=0;glGetShaderiv(s,GL_COMPILE_STATUS,&ok);if(!ok){char b[512];glGetShaderInfoLog(s,512,0,b);LOGE("%s",b);glDeleteShader(s);return 0;}return s;}
 static const char*VS="attribute vec3 aPos; uniform mat4 uMVP; void main(){gl_Position=uMVP*vec4(aPos,1.0);}";
 static const char*FS="precision mediump float; uniform vec4 uColor; void main(){gl_FragColor=uColor;}";
-static void init(){if(program)return;GLuint a=shader(GL_VERTEX_SHADER,VS),b=shader(GL_FRAGMENT_SHADER,FS);if(!a||!b)return;program=glCreateProgram();glAttachShader(program,a);glAttachShader(program,b);glBindAttribLocation(program,0,"aPos");glLinkProgram(program);GLint ok=0;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok){char bfr[512];glGetProgramInfoLog(program,512,0,bfr);LOGE("%s",bfr);glDeleteProgram(program);program=0;}glDeleteShader(a);glDeleteShader(b);if(program){mvpLoc=glGetUniformLocation(program,"uMVP");colorLoc=glGetUniformLocation(program,"uColor");}}
+static void init(){if(program)return;GLuint a=shader(GL_VERTEX_SHADER,VS),b=shader(GL_FRAGMENT_SHADER,FS);if(!a||!b)return;program=glCreateProgram();glAttachShader(program,a);glAttachShader(program,b);glBindAttribLocation(program,0,"aPos");glLinkProgram(program);GLint ok=0;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok){char bfr[512];glGetProgramInfoLog(program,512,0,bfr);LOGE("%s",bfr);glDeleteProgram(program);program=0;}glDeleteShader(a);glDeleteShader(b);if(program){mvpLoc=glGetUniformLocation(program,"uMVP");colorLoc=glGetUniformLocation(program,"uColor");glGenBuffers(1,&vbo);}}
 static void v(float x,float y){verts.push_back({x,y,0});}
 static void tri(float ax,float ay,float bx,float by,float cx,float cy){v(ax,ay);v(bx,by);v(cx,cy);}
 static void quad(float x,float y,float w,float h){tri(x,y,x+w,y,x+w,y+h);tri(x,y,x+w,y+h,x,y+h);}
 static void circle(float x,float y,float r,int n=24){for(int i=0;i<n;i++){float a=2*PI*i/n,b=2*PI*(i+1)/n;tri(x,y,x+cosf(a)*r,y+sinf(a)*r,x+cosf(b)*r,y+sinf(b)*r);}}
 static void ring(float x,float y,float r,float thick,int n=32){for(int i=0;i<n;i++){float a=2*PI*i/n,b=2*PI*(i+1)/n;float x0=x+cosf(a)*r,y0=y+sinf(a)*r,x1=x+cosf(b)*r,y1=y+sinf(b)*r;float ix0=x+cosf(a)*(r-thick),iy0=y+sinf(a)*(r-thick),ix1=x+cosf(b)*(r-thick),iy1=y+sinf(b)*(r-thick);tri(x0,y0,x1,y1,ix1,iy1);tri(x0,y0,ix1,iy1,ix0,iy0);}}
 static void line(float x1,float y1,float x2,float y2,float w){float dx=x2-x1,dy=y2-y1,l=sqrtf(dx*dx+dy*dy);if(l<.01f)return;float ox=-dy/l*w*.5f,oy=dx/l*w*.5f;tri(x1+ox,y1+oy,x2+ox,y2+oy,x2-ox,y2-oy);tri(x1+ox,y1+oy,x2-ox,y2-oy,x1-ox,y1-oy);}
-static void draw(float r,float g,float b,float a=1,GLenum mode=GL_TRIANGLES){if(verts.empty()||!program)return;M m=ortho(0,(float)viewW, (float)viewH,0);glUseProgram(program);glUniformMatrix4fv(mvpLoc,1,GL_FALSE,m.m);glUniform4f(colorLoc,r,g,b,a);glEnableVertexAttribArray(0);glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,sizeof(V),&verts[0].x);glDrawArrays(mode,0,(GLsizei)verts.size());glDisableVertexAttribArray(0);verts.clear();}
+static void draw(float r,float g,float b,float a=1,GLenum mode=GL_TRIANGLES){if(verts.empty()||!program||!vbo)return;M m=ortho(0,(float)viewW,(float)viewH,0);glUseProgram(program);glUniformMatrix4fv(mvpLoc,1,GL_FALSE,m.m);glUniform4f(colorLoc,r,g,b,a);glBindBuffer(GL_ARRAY_BUFFER,vbo);glBufferData(GL_ARRAY_BUFFER,(GLsizeiptr)(verts.size()*sizeof(V)),verts.data(),GL_DYNAMIC_DRAW);glEnableVertexAttribArray(0);glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,sizeof(V),(const void*)0);glDrawArrays(mode,0,(GLsizei)verts.size());glDisableVertexAttribArray(0);glBindBuffer(GL_ARRAY_BUFFER,0);GLenum err=glGetError();if(err!=GL_NO_ERROR)LOGE("draw GL error: 0x%x",err);verts.clear();}
 static float sx(float x){float scale=std::min(viewW/(float)(BUILD_W*SUB),viewH/(float)(BUILD_H*SUB))*zoom;return (viewW-BUILD_W*SUB*scale)*.5f+(x+panX)*scale;}
 static float sy(float y){float scale=std::min(viewW/(float)(BUILD_W*SUB),viewH/(float)(BUILD_H*SUB))*zoom;return (viewH-BUILD_H*SUB*scale)*.5f+(y+panY)*scale;}
 static float sc(){return std::min(viewW/(float)(BUILD_W*SUB),viewH/(float)(BUILD_H*SUB))*zoom;}
