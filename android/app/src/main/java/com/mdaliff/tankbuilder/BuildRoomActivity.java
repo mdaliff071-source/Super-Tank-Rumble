@@ -120,11 +120,12 @@ public final class BuildRoomActivity extends Activity {
     if(multiTouch&&e.getPointerCount()>=2){
      float a=angle(e),d=Math.max(1,distance(e)),mx=midX(e),my=midY(e);
      float delta=a-lastAngle;while(delta>Math.PI)delta-=2*(float)Math.PI;while(delta< -Math.PI)delta+=2*(float)Math.PI;
+     final float rotationDelta=delta;
      final float dx=mx-lastMidX,dy=my-lastMidY,factor=d/lastDistance;
      final int selected=selectedPartId;
      queueEvent(()->{
       NativeBuilder.gestureTransform(dx,dy,factor);
-      if(selected!=0&&Math.abs(delta)>.035f){rotationAccumulator+=delta;if(Math.abs(rotationAccumulator)>.78f){NativeBuilder.rotate(selected,rotationAccumulator>0?1:-1);rotationAccumulator=0;}}
+      if(selected!=0&&Math.abs(rotationDelta)>.035f){rotationAccumulator+=rotationDelta;if(Math.abs(rotationAccumulator)>.78f){NativeBuilder.rotate(selected,rotationAccumulator>0?1:-1);rotationAccumulator=0;}}
      });
      lastAngle=a;lastDistance=d;lastMidX=mx;lastMidY=my;return true;
     }
