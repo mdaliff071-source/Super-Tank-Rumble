@@ -34,10 +34,13 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
       - name: Download Godot 3.6.3 editor and export templates
         run: |
           mkdir -p "$HOME/godot" "$HOME/.local/share/godot/templates/3.6.3.stable"
-          curl -fL "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_linux_headless.64.zip" -o "$HOME/godot/editor.zip"
+          curl -fL "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_x11.64.zip" -o "$HOME/godot/editor.zip"
           unzip -o "$HOME/godot/editor.zip" -d "$HOME/godot"
           curl -fL "https://github.com/godotengine/godot/releases/download/3.6.3-stable/Godot_v3.6.3-stable_export_templates.tpz" -o "$HOME/godot/templates.tpz"
           unzip -o "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
@@ -56,9 +59,9 @@ jobs:
           sed -i 's|keystore/debug_password=""|keystore/debug_password="android"|' export_presets.cfg
           GODOT_BIN="$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
           chmod +x "$GODOT_BIN"
-          "$GODOT_BIN" --headless --path . --editor --quit
+          xvfb-run -a "$GODOT_BIN" --path . --editor --quit
           mkdir -p build
-          "$GODOT_BIN" --headless --path . --export-debug "Android ARMv7" build/polygon-workshop-armv7.apk
+          xvfb-run -a "$GODOT_BIN" --path . --export-debug "Android ARMv7" build/polygon-workshop-armv7.apk
           test -s build/polygon-workshop-armv7.apk
 
       - name: Upload APK artifact
