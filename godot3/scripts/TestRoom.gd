@@ -30,14 +30,12 @@ func _draw_cloud(pos,scale_value):
     draw_rect(Rect2(pos+Vector2(0,-1)*scale_value,Vector2(49,20)*scale_value),c,true)
 
 func _make_world():
-    var ground = StaticBody2D.new()
+    var ground = $World/Ground
     ground.position = Vector2(480,452)
-    var shape = CollisionShape2D.new()
+    var shape = $World/Ground/CollisionShape2D
     var rect = RectangleShape2D.new()
     rect.extents = Vector2(520,20)
     shape.shape = rect
-    ground.add_child(shape)
-    add_child(ground)
 
 func _spawn_saved_build():
     if BuildData.parts.empty():
