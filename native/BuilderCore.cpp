@@ -42,11 +42,10 @@ bool BuilderCore::registerPart(const PartDef& d){
 }
 bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int rotation)const{
  const PartDef* d=getDefinition(id);if(!d)return false;
- const std::vector<P2> candidate=collisionPolygon(*d,x,y,rotation);
- for(const auto& p:parts_){if(p.instanceId==ignore)continue;const PartDef* o=getDefinition(p.definitionId);if(!o)continue;
-  const std::vector<P2> existing=collisionPolygon(*o,p.x,p.y,p.rotation);
-  if(polygonsOverlap(candidate,existing))return false;
- }return true;
+ // Layered modules may overlap or sit inside another module; the build-room
+ // boundary is enforced by the Android adapter, not by the overlap test.
+ (void)x;(void)y;(void)ignore;(void)rotation;
+ return d!=nullptr;
 }
 bool BuilderCore::place(const std::string& id,int x,int y,uint32_t* out){if(!canPlace(id,x,y))return false;PlacedPart p{nextId_++,id,x,y,0};parts_.push_back(p);if(out)*out=p.instanceId;rebuildJoints();return true;}
 bool BuilderCore::movePart(uint32_t id,int x,int y){for(auto& p:parts_)if(p.instanceId==id){if(!canPlace(p.definitionId,x,y,id,p.rotation))return false;p.x=x;p.y=y;rebuildJoints();return true;}return false;}
