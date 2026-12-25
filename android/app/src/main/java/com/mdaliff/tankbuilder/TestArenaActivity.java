@@ -58,14 +58,15 @@ public final class TestArenaActivity extends Activity {
   private final Runnable tick=new Runnable(){public void run(){long now=System.nanoTime();float elapsed=Math.min(.05f,(now-lastTick)/1e9f);lastTick=now;accumulator+=elapsed;int steps=0;while(accumulator>=1f/60f&&steps<3){step(1f/60f);accumulator-=1f/60f;steps++;}if(steps==3)accumulator=0f;postInvalidateOnAnimation();postDelayed(this,16);}};
   private final class Smoke{float x,y,vx,vy,life;Smoke(float a,float b){x=a;y=b;vx=-dp(12);vy=-dp(22);life=1;}}
   private float suspensionCompression=0f,suspensionVelocity=0f,chassisAngle=0f,angularVelocity=0f;
-  private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f;
+  private float chassisMass=1f,bodyInertia=1f,bodyAngularVelocity=0f,baseY=0f;private boolean spawned=false;
   private float[] wheelSpring=new float[32],wheelSpringVelocity=new float[32];
   private void step(float dt){
    if(builtParts.length()==0)return;
    dt=Math.min(dt,1f/60f);
-   final float ground=getHeight()*.77f, base=getHeight()*.67f;
+   final float ground=getHeight()*.77f;
    final float scale=Math.min((getWidth()-dp(80))/(12f*48f),(getHeight()*.52f)/(8f*48f));
    final float pivotX=12f*48f*.5f,pivotY=8f*48f*.5f;
+   if(!spawned){float bottom=-Float.MAX_VALUE;for(int si=0;si<builtParts.length();si++){JSONObject q=builtParts.optJSONObject(si);if(q==null)continue;float x=(float)q.optDouble("x",0),y=(float)q.optDouble("y",0),pw=(float)q.optDouble("w",0),ph=(float)q.optDouble("h",0),rot=(float)Math.toRadians(q.optDouble("rotation",0));float cr=(float)Math.cos(rot),sr=(float)Math.sin(rot),pcx=x+pw*.5f,pcy=y+ph*.5f;if("circle".equals(q.optString("shape",""))){float cy0=pivotY+(pcx-pivotX)*sr+(pcy-pivotY)*cr+Math.min(pw,ph)*.46f;bottom=Math.max(bottom,cy0);}else{float[] xx={-pw*.5f,pw*.5f,pw*.5f,-pw*.5f},yy={-ph*.5f,-ph*.5f,ph*.5f,ph*.5f};for(int k=0;k<4;k++)bottom=Math.max(bottom,pivotY+(pcx-pivotX+xx[k])*sr+(pcy-pivotY+yy[k])*cr);}}if(bottom==-Float.MAX_VALUE)bottom=pivotY;baseY=ground-(bottom-pivotY)*scale;spawned=true;}
    float mass=0f,comX=0f,comY=0f;int wheels=0;
    for(int i=0;i<builtParts.length();i++){
     JSONObject q=builtParts.optJSONObject(i);if(q==null)continue;
@@ -82,7 +83,7 @@ public final class TestArenaActivity extends Activity {
    velocityY+=dp(520)*dt;
    float angle=chassisAngle,ca=(float)Math.cos(angle),sa=(float)Math.sin(angle);
    float originX=getWidth()*.5f+vehicleX-pivotX*scale;
-   float originY=base+vehicleY-pivotY*scale;
+   float originY=baseY+vehicleY-pivotY*scale;
    float maxPolygonY=-Float.MAX_VALUE,torque=0f,totalSupport=0f;
    int wi=0;
    for(int i=0;i<builtParts.length();i++){
@@ -131,7 +132,7 @@ public final class TestArenaActivity extends Activity {
    vehicleX+=velocityX*dt;vehicleY+=velocityY*dt;
    vehicleX=Math.max(-getWidth()*.32f,Math.min(getWidth()*.32f,vehicleX));
    wheelSpin+=driveInput*dt*7f;
-   if(driveInput!=0&&smoke.size()<14&&Math.random()<.14)smoke.add(new Smoke(getWidth()*.5f+vehicleX-dp(30),base+vehicleY));
+   if(driveInput!=0&&smoke.size()<14&&Math.random()<.14)smoke.add(new Smoke(getWidth()*.5f+vehicleX-dp(30),baseY+vehicleY));
    for(int i=smoke.size()-1;i>=0;i--){Smoke z=smoke.get(i);z.x+=z.vx*dt;z.y+=z.vy*dt;z.life-=dt*.75f;if(z.life<=0)smoke.remove(i);}
   }
   boolean isActive(String k){return active.contains(k);}
@@ -143,7 +144,7 @@ public final class TestArenaActivity extends Activity {
   protected void onDraw(Canvas c){float w=getWidth(),h=getHeight();p.setShader(new LinearGradient(0,0,0,h,0xff58b5ef,0xffe0f5ff,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);p.setShader(null);
    cloud(c,w*.16f,h*.22f);cloud(c,w*.53f,h*.17f);cloud(c,w*.82f,h*.28f);
    fill(c,0xff79c96a);c.drawRect(0,h*.77f,w,h*.80f,p);fill(c,0xffb9c0c5);c.drawRect(0,h*.80f,w,h*.92f,p);fill(c,0xff777f86);c.drawRect(0,h*.92f,w,h,p);fill(c,0xffe4e8ea);p.setStrokeWidth(dp(3));c.drawLine(0,h*.80f,w,h*.80f,p);
-   float cx=w*.5f+vehicleX,cy=h*.67f+vehicleY,scale=Math.min((w-dp(80))/(12f*48f),(h*.52f)/(8f*48f));
+   float cx=w*.5f+vehicleX,cy=(spawned?baseY:h*.67f)+vehicleY,scale=Math.min((w-dp(80))/(12f*48f),(h*.52f)/(8f*48f));
    if(builtParts.length()==0){fill(c,0xff526d78);p.setTextSize(dp(15));p.setTextAlign(Paint.Align.CENTER);c.drawText("No parts in Build Room yet",w*.5f,cy,p);}
    else{c.save();c.rotate((float)Math.toDegrees(chassisAngle),cx,cy);c.translate(cx-(12f*48f*scale)*.5f,cy-(8f*48f*scale)*.5f);c.scale(scale,scale);
     int wheelDrawIndex=0;
