@@ -27,12 +27,20 @@ static bool separatedOnAxes(const std::vector<P2>& a,const std::vector<P2>& b){
 static bool polygonsOverlap(const std::vector<P2>& a,const std::vector<P2>& b){return !separatedOnAxes(a,b)&&!separatedOnAxes(b,a);}
 }
 namespace builder {
-static int mod4(int n){n%=4;return n<0?n+4:n;}
-static Vec2i rotateBoundary(int x,int y,int w,int h,int r){switch(mod4(r)){case 1:return Vec2i{h-y,x};case 2:return Vec2i{w-x,h-y};case 3:return Vec2i{y,w-x};default:return Vec2i{x,y};}}
-static Direction rotateDirection(Direction d,int r){return static_cast<Direction>(mod4((int)d+r));}
+static int mod360(int n){n%=360;return n<0?n+360:n;}
+static Vec2i rotateBoundary(int x,int y,int w,int h,int degrees){
+ const float a=degrees*3.14159265358979323846f/180.0f,c=std::cos(a),s=std::sin(a);
+ const float cx=w*.5f,cy=h*.5f,dx=x-cx,dy=y-cy;
+ return Vec2i{(int)std::lround(cx+dx*c-dy*s),(int)std::lround(cy+dx*s+dy*c)};
+}
+static float directionDegrees(Direction d){switch(d){case UP:return -90.f;case RIGHT:return 0.f;case DOWN:return 90.f;default:return 180.f;}}
+static bool oppositeDirections(Direction a,int ra,Direction b,int rb){
+ float diff=std::fmod(directionDegrees(a)+ra-directionDegrees(b)-rb+540.f,360.f)-180.f;
+ return std::fabs(std::fabs(diff)-180.f)<8.f;
+}
 const PartDef* BuilderCore::getDefinition(const std::string& id)const{for(const auto& d:definitions_)if(d.id==id)return &d;return 0;}
-int BuilderCore::widthAt(const PartDef& d,int r)const{return mod4(r)%2?d.height:d.width;}
-int BuilderCore::heightAt(const PartDef& d,int r)const{return mod4(r)%2?d.width:d.height;}
+int BuilderCore::widthAt(const PartDef& d,int r)const{(void)r;return d.width;}
+int BuilderCore::heightAt(const PartDef& d,int r)const{(void)r;return d.height;}
 bool BuilderCore::registerPart(const PartDef& d){
  if(d.id.empty()||d.width<1||d.height<1||d.mass<0||getDefinition(d.id))return false;
  for(const auto& s:d.sockets){if(s.x<0||s.x>d.width||s.y<0||s.y>d.height)return false;
@@ -48,17 +56,17 @@ bool BuilderCore::canPlace(const std::string& id,int x,int y,uint32_t ignore,int
 }
 bool BuilderCore::place(const std::string& id,int x,int y,uint32_t* out){if(!canPlace(id,x,y))return false;PlacedPart p{nextId_++,id,x,y,0};parts_.push_back(p);if(out)*out=p.instanceId;rebuildJoints();return true;}
 bool BuilderCore::movePart(uint32_t id,int x,int y){for(auto& p:parts_)if(p.instanceId==id){if(!canPlace(p.definitionId,x,y,id,p.rotation))return false;p.x=x;p.y=y;rebuildJoints();return true;}return false;}
-bool BuilderCore::rotatePart(uint32_t id,int turns){for(auto& p:parts_)if(p.instanceId==id){const PartDef* d=getDefinition(p.definitionId);if(!d)return false;int r=mod4(p.rotation+turns),w=widthAt(*d,r),h=heightAt(*d,r);
+bool BuilderCore::rotatePart(uint32_t id,int turns){for(auto& p:parts_)if(p.instanceId==id){const PartDef* d=getDefinition(p.definitionId);if(!d)return false;int r=mod360(p.rotation+turns);
  // Rotation may preserve intentional layered/embedded module overlap.
  p.rotation=r;rebuildJoints();return true;}return false;}
 bool BuilderCore::removePart(uint32_t id){auto it=std::remove_if(parts_.begin(),parts_.end(),[id](const PlacedPart& p){return p.instanceId==id;});if(it==parts_.end())return false;parts_.erase(it,parts_.end());rebuildJoints();return true;}
 void BuilderCore::rebuildJoints(){std::vector<Joint> previous=joints_;joints_.clear();for(size_t i=0;i<parts_.size();++i){const PartDef* a=getDefinition(parts_[i].definitionId);if(!a)continue;
  for(size_t j=i+1;j<parts_.size();++j){const PartDef* b=getDefinition(parts_[j].definitionId);if(!b)continue;
-  for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
-   for(const auto& sb:b->sockets){Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[j].rotation);Vec2i wb{parts_[j].x+rb.x,parts_[j].y+rb.y};Direction db=rotateDirection(sb.direction,parts_[j].rotation);
+  for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=sa.direction;
+   for(const auto& sb:b->sockets){Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[j].rotation);Vec2i wb{parts_[j].x+rb.x,parts_[j].y+rb.y};Direction db=sb.direction;
     int dx=wa.x-wb.x,dy=wa.y-wb.y;
     int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);
-    if(dx*dx+dy*dy<=socketTolerance*socketTolerance&&mod4((int)da-(int)db)==2){
+    if(dx*dx+dy*dy<=socketTolerance*socketTolerance&&oppositeDirections(da,parts_[i].rotation,db,parts_[j].rotation)){
      Vec2i jointPos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};bool strong=true;
      for(const auto& old:previous)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId){
       int ox=old.position.x-jointPos.x,oy=old.position.y-jointPos.y;
@@ -76,7 +84,7 @@ bool BuilderCore::setJointStateAt(int x,int y,bool strong,int hitRadius){
  for(size_t i=0;i<parts_.size();++i){const PartDef* a=getDefinition(parts_[i].definitionId);if(!a)continue;
   for(size_t k=i+1;k<parts_.size();++k){const PartDef* b=getDefinition(parts_[k].definitionId);if(!b)continue;
    for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
-    for(const auto& sb:b->sockets){if(mod4((int)da-(int)rotateDirection(sb.direction,parts_[k].rotation))!=2)continue;
+    for(const auto& sb:b->sockets){if(!oppositeDirections(da,parts_[i].rotation,sb.direction,parts_[k].rotation))continue;
      Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[k].rotation);Vec2i wb{parts_[k].x+rb.x,parts_[k].y+rb.y};
      int sx=wa.x-wb.x,sy=wa.y-wb.y;int socketTolerance=std::min(12,std::min(std::min(a->width,a->height),std::min(b->width,b->height))/4);if(sx*sx+sy*sy>socketTolerance*socketTolerance)continue;
      Vec2i pos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};int hx=pos.x-x,hy=pos.y-y;
