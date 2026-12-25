@@ -40,7 +40,8 @@ public final class BuildRoomActivity extends Activity {
   scroll.addView(catalogue); root.addView(scroll,new LinearLayout.LayoutParams(dp(184),-1));
   LinearLayout work=new LinearLayout(this); work.setOrientation(LinearLayout.VERTICAL);
   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(6,4,6,4);
-  Button test=new Button(this); test.setText("TEST ARENA"); test.setOnClickListener(v->startActivity(new android.content.Intent(this,TestArenaActivity.class)));\n  Button hammer=new Button(this); hammer.setText("HAMMER"); hammer.setOnClickListener(v->{hammerMode=!hammerMode;hammer.setText(hammerMode?"HAMMER ON":"HAMMER");status.setText(hammerMode?"Hammer: tap joint once to lock; double-tap to loosen.":"Hammer tool off.");});
+  Button test=new Button(this); test.setText("TEST ARENA"); test.setOnClickListener(v->startActivity(new android.content.Intent(this,TestArenaActivity.class)));
+  Button hammer=new Button(this); hammer.setText("HAMMER"); hammer.setOnClickListener(v->{hammerMode=!hammerMode;hammer.setText(hammerMode?"HAMMER ON":"HAMMER");status.setText(hammerMode?"Hammer: tap joint once to lock; double-tap to loosen.":"Hammer tool off.");});
   Button rotate=new Button(this); rotate.setText("ROTATE"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
   bar.addView(test);bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
