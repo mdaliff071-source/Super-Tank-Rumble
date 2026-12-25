@@ -5,6 +5,9 @@ config_version=4
 config/name="Polygon Vehicle Workshop"
 run/main_scene="res://scenes/Menu.tscn"
 
+[autoload]
+BuildData="*res://scripts/BuildData.gd"
+
 [display]
 window/size/width=960
 window/size/height=540
