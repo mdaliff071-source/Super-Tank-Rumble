@@ -57,8 +57,36 @@ void BuilderCore::rebuildJoints(){std::vector<Joint> previous=joints_;joints_.cl
  for(size_t j=i+1;j<parts_.size();++j){const PartDef* b=getDefinition(parts_[j].definitionId);if(!b)continue;
   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
    for(const auto& sb:b->sockets){Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[j].rotation);Vec2i wb{parts_[j].x+rb.x,parts_[j].y+rb.y};Direction db=rotateDirection(sb.direction,parts_[j].rotation);
-    if(wa.x==wb.x&&wa.y==wb.y&&mod4((int)da-(int)db)==2){bool strong=true;for(const auto& old:previous)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId&&old.position.x==wa.x&&old.position.y==wa.y)strong=old.strong;joints_.push_back(Joint{parts_[i].instanceId,parts_[j].instanceId,wa,strong});}}}}}}
-bool BuilderCore::setJointStateAt(int x,int y,bool strong){for(auto& j:joints_){int dx=j.position.x-x,dy=j.position.y-y;if(dx*dx+dy*dy<=12*12){j.strong=strong;return true;}}return false;}
+    int dx=wa.x-wb.x,dy=wa.y-wb.y;
+    if(dx*dx+dy*dy<=12*12&&mod4((int)da-(int)db)==2){
+     Vec2i jointPos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};bool strong=true;
+     for(const auto& old:previous)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId){
+      int ox=old.position.x-jointPos.x,oy=old.position.y-jointPos.y;
+      if(ox*ox+oy*oy<=16*16)strong=old.strong;
+     }
+     bool duplicate=false;for(const auto& old:joints_)if(old.a==parts_[i].instanceId&&old.b==parts_[j].instanceId&&old.position.x==jointPos.x&&old.position.y==jointPos.y)duplicate=true;
+     if(!duplicate)joints_.push_back(Joint{parts_[i].instanceId,parts_[j].instanceId,jointPos,strong});
+    }}}}}}
+bool BuilderCore::setJointStateAt(int x,int y,bool strong,int hitRadius){
+ int limit=std::max(12,hitRadius),limit2=limit*limit;
+ Joint* nearest=nullptr;int best=limit2+1;
+ for(auto& j:joints_){int dx=j.position.x-x,dy=j.position.y-y,d=dx*dx+dy*dy;if(d<=limit2&&d<best){best=d;nearest=&j;}}
+ if(nearest){nearest->strong=strong;return true;}
+ // A hammer strike can finish a close-but-not-perfect socket alignment.
+ for(size_t i=0;i<parts_.size();++i){const PartDef* a=getDefinition(parts_[i].definitionId);if(!a)continue;
+  for(size_t k=i+1;k<parts_.size();++k){const PartDef* b=getDefinition(parts_[k].definitionId);if(!b)continue;
+   for(const auto& sa:a->sockets){Vec2i ra=rotateBoundary(sa.x,sa.y,a->width,a->height,parts_[i].rotation);Vec2i wa{parts_[i].x+ra.x,parts_[i].y+ra.y};Direction da=rotateDirection(sa.direction,parts_[i].rotation);
+    for(const auto& sb:b->sockets){if(mod4((int)da-(int)rotateDirection(sb.direction,parts_[k].rotation))!=2)continue;
+     Vec2i rb=rotateBoundary(sb.x,sb.y,b->width,b->height,parts_[k].rotation);Vec2i wb{parts_[k].x+rb.x,parts_[k].y+rb.y};
+     int sx=wa.x-wb.x,sy=wa.y-wb.y;if(sx*sx+sy*sy>12*12)continue;
+     Vec2i pos{(wa.x+wb.x)/2,(wa.y+wb.y)/2};int hx=pos.x-x,hy=pos.y-y;
+     if(hx*hx+hy*hy<=limit2){joints_.push_back(Joint{parts_[i].instanceId,parts_[k].instanceId,pos,strong});return true;}
+    }
+   }
+  }
+ }
+ return false;
+}
 BuildStats BuilderCore::stats()const{BuildStats s{0,0,0,(int)parts_.size(),0,(int)joints_.size()};float wx=0,wy=0;
  for(const auto& p:parts_){const PartDef* d=getDefinition(p.definitionId);if(!d)continue;float m=d->mass;s.totalMass+=m;wx+=(p.x+widthAt(*d,p.rotation)*.5f)*m;wy+=(p.y+heightAt(*d,p.rotation)*.5f)*m;}
  if(s.totalMass>0){s.centerX=wx/s.totalMass;s.centerY=wy/s.totalMass;}std::set<uint32_t> seen;
