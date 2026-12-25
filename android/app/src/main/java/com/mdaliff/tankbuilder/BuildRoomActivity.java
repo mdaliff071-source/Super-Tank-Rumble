@@ -42,11 +42,13 @@ public final class BuildRoomActivity extends Activity {
   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(6,4,6,4);
   Button test=new Button(this); test.setText("TEST ARENA"); test.setOnClickListener(v->startActivity(new android.content.Intent(this,TestArenaActivity.class)));
   Button hammer=new Button(this); hammer.setText("HAMMER"); hammer.setOnClickListener(v->{hammerMode=!hammerMode;hammer.setText(hammerMode?"HAMMER ON":"HAMMER");status.setText(hammerMode?"Hammer: tap joint once to lock; double-tap to loosen.":"Hammer tool off.");});
-  Button rotate=new Button(this); rotate.setText("ROTATE"); rotate.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,1));});
+  TextView itemLabel=new TextView(this);itemLabel.setText("ITEM");itemLabel.setTextColor(Color.WHITE);itemLabel.setGravity(Gravity.CENTER);itemLabel.setTextSize(11);
+  Button itemLeft=new Button(this);itemLeft.setText("<");itemLeft.setTextSize(17);itemLeft.setMinWidth(0);itemLeft.setPadding(0,0,0,0);itemLeft.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,-5));});
+  Button itemRight=new Button(this);itemRight.setText(">");itemRight.setTextSize(17);itemRight.setMinWidth(0);itemRight.setPadding(0,0,0,0);itemRight.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->NativeBuilder.rotate(id,5));});
   Button remove=new Button(this); remove.setText("REMOVE"); remove.setOnClickListener(v->{int id=selectedPartId;if(id!=0)canvas.queueEvent(()->{NativeBuilder.remove(id);if(selectedPartId==id)selectedPartId=0;});});
-  bar.addView(test);bar.addView(hammer);bar.addView(rotate);bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
+  bar.addView(test);bar.addView(hammer);bar.addView(itemLabel);bar.addView(itemLeft,new LinearLayout.LayoutParams(dp(40),dp(46)));bar.addView(itemRight,new LinearLayout.LayoutParams(dp(40),dp(46)));bar.addView(remove);work.addView(bar,new LinearLayout.LayoutParams(-1,dp(52)));
   canvas=new BuilderView(); for(Runnable task:pendingNative)canvas.queueEvent(task); pendingNative.clear(); work.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
-  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a part to select. Two-finger twist rotates smoothly by 1°. ROTATE button = 1°. HAMMER: tap the gold joint.");status.setPadding(10,8,10,8);work.addView(status);
+  status=new TextView(this);status.setTextColor(Color.WHITE);status.setText("Tap a part to select. Two-finger twist or ITEM < > rotates the selected part by 5°. HAMMER: tap the gold joint.");status.setPadding(10,8,10,8);work.addView(status);
   root.addView(work,new LinearLayout.LayoutParams(0,-1,1));setContentView(root);
  }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
