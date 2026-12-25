@@ -110,14 +110,19 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder
 extern "C" JNIEXPORT jint JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_hitTest(JNIEnv*,jclass,jfloat px,jfloat py){float x,y;if(!screenToWorld(px,py,&x,&y))return 0;for(auto it=core.parts().rbegin();it!=core.parts().rend();++it){const PartDef*d=core.getDefinition(it->definitionId);if(!d)continue;int w=d->width,h=d->height;float a=-it->rotation*PI/180.0f,dx=x-(it->x+w*.5f),dy=y-(it->y+h*.5f);float lx=w*.5f+dx*cosf(a)-dy*sinf(a),ly=h*.5f+dx*sinf(a)+dy*cosf(a);if(lx>=0&&ly>=0&&lx<w&&ly<h){selectedId=it->instanceId;return (jint)it->instanceId;}}return 0;}
 extern "C" JNIEXPORT jintArray JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_screenToGrid(JNIEnv*e,jclass,jfloat px,jfloat py){float x=0,y=0;screenToWorld(px,py,&x,&y);jint a[2]={(int)floorf(x),(int)floorf(y)};jintArray out=e->NewIntArray(2);e->SetIntArrayRegion(out,0,2,a);return out;}
 extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_registerPart(JNIEnv*e,jclass,jstring s,jint w,jint h,jfloat m){const char*id=e->GetStringUTFChars(s,0);PartDef d;d.id=id;d.width=w*SUB;d.height=h*SUB;d.mass=m;bool wheel=d.id.find("wheel")!=std::string::npos||d.id.find("sprocket")!=std::string::npos;if(wheel){int cx=d.width/2,cy=d.height/2;d.sockets={{cx,cy,UP},{cx,cy,RIGHT},{cx,cy,DOWN},{cx,cy,LEFT}};}else{
-  // Outer edge sockets preserve normal side-to-side attachment.
+  // Four clean outer mounting sockets on ordinary parts.
   d.sockets={{d.width/2,0,UP},{d.width,d.height/2,RIGHT},{d.width/2,d.height,DOWN},{0,d.height/2,LEFT}};
-  // Interior mounting grid lets a smaller module connect while embedded
-  // inside a frame, hull, plate, or another large module.
-  const int step=12;
-  for(int py=step;py<d.height;py+=step)for(int px=step;px<d.width;px+=step){
-   d.sockets.push_back({px,py,UP});d.sockets.push_back({px,py,RIGHT});
-   d.sockets.push_back({px,py,DOWN});d.sockets.push_back({px,py,LEFT});
+  // Interior mounts are only generated for structural frames and hulls.
+  // Keeping this sparse avoids quadratic socket scans and excessive draw calls.
+  const bool structural=d.id.find("frame")!=std::string::npos ||
+      d.id.find("hull")!=std::string::npos || d.id.find("armour")!=std::string::npos ||
+      d.id.find("armor")!=std::string::npos || d.id.find("modular")!=std::string::npos;
+  if(structural && d.width>=SUB && d.height>=SUB){
+   const int step=SUB;
+   for(int py=step/2;py<d.height;py+=step)for(int px=step/2;px<d.width;px+=step){
+    d.sockets.push_back({px,py,UP});d.sockets.push_back({px,py,RIGHT});
+    d.sockets.push_back({px,py,DOWN});d.sockets.push_back({px,py,LEFT});
+   }
   }
  }bool ok=core.registerPart(d);e->ReleaseStringUTFChars(s,id);return ok?JNI_TRUE:JNI_FALSE;}
 extern "C" JNIEXPORT jint JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_place(JNIEnv*e,jclass,jstring s,jint x,jint y){const char*id=e->GetStringUTFChars(s,0);const PartDef*d=core.getDefinition(id);bool inside=d&&x>=0&&y>=0&&x+d->width<=BUILD_W*SUB&&y+d->height<=BUILD_H*SUB;uint32_t out=0;bool ok=inside&&core.place(id,x,y,&out);e->ReleaseStringUTFChars(s,id);return ok?(jint)out:0;}
