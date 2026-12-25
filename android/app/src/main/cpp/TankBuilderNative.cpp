@@ -7,6 +7,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <sstream>
 #include "BuilderCore.h"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,"TankBuilder2D",__VA_ARGS__)
 using namespace builder;
@@ -42,7 +43,7 @@ static float sc(){return std::min(viewW/(float)(BUILD_W*SUB),viewH/(float)(BUILD
 static void rect(float x,float y,float w,float h,float r,float g,float b){quad(sx(x),sy(y),w*sc(),h*sc());draw(r,g,b);}
 static void circ(float x,float y,float rad,float r,float g,float b){circle(sx(x),sy(y),rad*sc());draw(r,g,b);}
 static void ringc(float x,float y,float rad,float thick,float r,float g,float b){ring(sx(x),sy(y),rad*sc(),thick*sc());draw(r,g,b);}
-static void drawFloor(){float s=sc();rect(0,0,BUILD_W*SUB,BUILD_H*SUB,.075f,.105f,.13f);for(int x=0;x<=BUILD_W*SUB;x+=SUB){line(sx(x),sy(0),sx(x),sy(BUILD_H*SUB),1.0f); }draw(.13f,.18f,.21f);for(int y=0;y<=BUILD_H*SUB;y+=SUB)line(sx(0),sy(y),sx(BUILD_W*SUB),sy(y),1.0f);draw(.13f,.18f,.21f);(void)s;}
+static void drawFloor(){float s=sc();quad(0,0,(float)viewW,(float)viewH);draw(.22f,.58f,.88f);rect(0,0,BUILD_W*SUB,BUILD_H*SUB,.25f,.62f,.91f);for(int x=0;x<=BUILD_W*SUB;x+=SUB)line(sx(x),sy(0),sx(x),sy(BUILD_H*SUB),1.15f);draw(.38f,.72f,.96f);for(int y=0;y<=BUILD_H*SUB;y+=SUB)line(sx(0),sy(y),sx(BUILD_W*SUB),sy(y),1.15f);draw(.38f,.72f,.96f);(void)s;}
 static void drawPart(const PlacedPart&p,const PartDef&d,float t){
  float w=d.width,h=d.height,x=p.x,y=p.y;
  partAngle=p.rotation*PI/180.0f;partCX=x+w*.5f;partCY=y+h*.5f;partPivotX=sx(partCX);partPivotY=sy(partCY);partTransform=true;
@@ -103,7 +104,7 @@ static void drawPart(const PlacedPart&p,const PartDef&d,float t){
  partTransform=false;
 }
 static bool screenToWorld(float px,float py,float*outX,float*outY){float s=sc();if(s<=0)return false;*outX=(px-(viewW-BUILD_W*SUB*s)*.5f)/s-panX;*outY=(py-(viewH-BUILD_H*SUB*s)*.5f)/s-panY;return true;}
-extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){init();glClearColor(.045f,.065f,.075f,1);glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);}
+extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceCreated(JNIEnv*,jclass){program=0;vbo=0;mvpLoc=-1;colorLoc=-1;verts.clear();init();glClearColor(.22f,.58f,.88f,1);glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_surfaceChanged(JNIEnv*,jclass,jint w,jint h){viewW=std::max(1,(int)w);viewH=std::max(1,(int)h);glViewport(0,0,viewW,viewH);zoom=1;panX=panY=0;}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_render(JNIEnv*,jclass){glClear(GL_COLOR_BUFFER_BIT);init();if(!program)return;drawFloor();float t=now();for(const auto&p:core.parts()){const PartDef*d=core.getDefinition(p.definitionId);if(!d)continue;PlacedPart visual=p;for(const auto&j:core.joints())if(!j.strong&&j.b==p.instanceId){visual.x+=(int)roundf(sinf(t*4.0f)*1.2f);visual.y+=(int)roundf((1.0f+sinf(t*6.0f))*1.6f);break;}drawPart(visual,*d,t);}for(const auto&j:core.joints()){float wobble=j.strong?0.0f:sinf(t*8.0f)*2.2f;circle(sx(j.position.x+wobble),sy(j.position.y),j.strong?2.8f*sc():3.4f*sc(),16);draw(j.strong?.98f:.95f,j.strong?.78f:.38f,j.strong?.38f:.18f);if(!j.strong){ringc(j.position.x+wobble,j.position.y,5.0f,1.2f,.95f,.35f,.18f);}}}
 extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_setJointState(JNIEnv*,jclass,jfloat px,jfloat py,jboolean strong){float x,y;if(!screenToWorld(px,py,&x,&y))return JNI_FALSE;int hitRadius=(int)ceilf(26.0f/std::max(.001f,sc()));return core.setJointStateAt((int)roundf(x),(int)roundf(y),strong==JNI_TRUE,hitRadius)?JNI_TRUE:JNI_FALSE;}
@@ -132,3 +133,11 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder
 extern "C" JNIEXPORT jstring JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_stats(JNIEnv*e,jclass){BuildStats s=core.stats();char b[220];std::snprintf(b,sizeof(b),R"({"mass":%.2f,"centerX":%.2f,"centerY":%.2f,"parts":%d,"groups":%d,"joints":%d})",s.totalMass,s.centerX/SUB,s.centerY/SUB,s.partCount,s.connectedGroups,s.jointCount);return e->NewStringUTF(b);}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_panZoom(JNIEnv*,jclass,jfloat dx,jfloat dy,jfloat z){panX+=dx;panY+=dy;if(z>.2f&&z<4)zoom=z;}
 extern "C" JNIEXPORT void JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_gestureTransform(JNIEnv*,jclass,jfloat dx,jfloat dy,jfloat factor){if(factor>.01f&&factor<100)zoom=std::max(.65f,std::min(2.2f,zoom*factor));panX-=dx/zoom;panY-=dy/zoom;}
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_mdaliff_tankbuilder_NativeBuilder_snapshot(JNIEnv*e,jclass){
+ std::ostringstream o;o<<"[";bool first=true;
+ for(const auto&p:core.parts()){const PartDef*d=core.getDefinition(p.definitionId);if(!d)continue;if(!first)o<<",";first=false;
+  o<<"{\"id\":\""<<p.definitionId<<"\",\"x\":"<<p.x<<",\"y\":"<<p.y<<",\"w\":"<<d->width<<",\"h\":"<<d->height<<",\"rotation\":"<<p.rotation<<"}";
+ }
+ o<<"]";return e->NewStringUTF(o.str().c_str());
+}
