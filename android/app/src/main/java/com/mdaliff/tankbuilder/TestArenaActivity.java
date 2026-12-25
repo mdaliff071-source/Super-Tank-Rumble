@@ -124,16 +124,18 @@ public final class TestArenaActivity extends Activity {
      wi++;
     }else{
      float[] xs={-pw*.5f,pw*.5f,pw*.5f,-pw*.5f};
-     float[] ys={-ph*.5f,-ph*.5f,ph*.5f,ph*.5f};
+     float[] ys={-ph*.5f,-ph*.5f,ph*.5f,ph*.5f};float partBottom=-Float.MAX_VALUE;
      for(int k=0;k<4;k++){
       float wx=originX+(pivotX+(pcx-pivotX+xs[k])*cr-(pcy-pivotY+ys[k])*sr)*scale;
       float wy=originY+(pivotY+(pcx-pivotX+xs[k])*sr+(pcy-pivotY+ys[k])*cr)*scale;
-      maxPolygonY=Math.max(maxPolygonY,wy);
+      maxPolygonY=Math.max(maxPolygonY,wy);partBottom=Math.max(partBottom,wy);
      }
+     if(q.optString("id","").contains("track")){trackBottom=Math.max(trackBottom,partBottom);trackCenterX=originX+(pivotX+(pcx-pivotX)*ca-(pcy-pivotY)*sa)*scale;}
     }
    }
+   if(tracks>0&&trackBottom>=ground-dp(3)){groundedTracks=tracks;float trackSupport=chassisMass*dp(520);totalSupport+=trackSupport;torque+=(trackCenterX-(getWidth()*.5f+vehicleX))*trackSupport*.00065f;}
    this.totalWheels=wheels;this.groundedWheels=groundedWheels;
-   velocityX+=driveInput*dp(105)/chassisMass*dt*(groundedWheels>0?1f:.06f);
+   velocityX+=driveInput*dp(105)/chassisMass*dt*((groundedWheels+groundedTracks)>0?1f:0f);
    velocityX*=Math.max(0f,1f-.8f*dt);
    if(totalSupport>0f)velocityY-=Math.min(dp(1100),totalSupport/chassisMass)*dt;
    float hullPen=maxPolygonY-ground;
