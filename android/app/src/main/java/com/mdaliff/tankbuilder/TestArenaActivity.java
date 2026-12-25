@@ -12,10 +12,10 @@ import java.util.HashSet;
 
 public final class TestArenaActivity extends Activity {
  private SharedPreferences prefs; private TextView info; private ArenaStage stage;
- private String[] names,ids; private static final String[] KEYS={"A","B","C","D","<",">"};
+ private String[] names,ids; private JSONArray builtParts=new JSONArray(); private static final String[] KEYS={"A","B","C","D","<",">"};
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  private Button btn(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);return b;}
- public void onCreate(Bundle b){super.onCreate(b);setRequestedOrientation(0);prefs=getSharedPreferences("arena_controls",0);loadItems();
+ public void onCreate(Bundle b){super.onCreate(b);setRequestedOrientation(0);prefs=getSharedPreferences("arena_controls",0);loadItems();try{builtParts=new JSONArray(NativeBuilder.snapshot());}catch(Exception ignored){}
   FrameLayout root=new FrameLayout(this);stage=new ArenaStage(this);root.addView(stage,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);top.setPadding(dp(8),0,dp(8),0);
   TextView title=new TextView(this);title.setText("TEST ARENA");title.setTextColor(-1);title.setTextSize(18);top.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
@@ -64,13 +64,17 @@ public final class TestArenaActivity extends Activity {
   protected void onDraw(Canvas c){float w=getWidth(),h=getHeight();p.setShader(new LinearGradient(0,0,0,h,0xff58b5ef,0xffe0f5ff,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);p.setShader(null);
    cloud(c,w*.16f,h*.22f);cloud(c,w*.53f,h*.17f);cloud(c,w*.82f,h*.28f);
    fill(c,0xff79c96a);c.drawRect(0,h*.77f,w,h*.80f,p);fill(c,0xffb9c0c5);c.drawRect(0,h*.80f,w,h*.92f,p);fill(c,0xff777f86);c.drawRect(0,h*.92f,w,h,p);fill(c,0xffe4e8ea);p.setStrokeWidth(dp(3));c.drawLine(0,h*.80f,w,h*.80f,p);
-   float cx=w*.5f+vehicleX,cy=h*.68f,scale=Math.min(dp(1),w/dp(520));float bodyW=dp(178)*scale,bodyH=dp(36)*scale;
-   // Lightweight modular test rig: chassis, suspension and wheels.
-   fill(c,0xff263640);c.drawRoundRect(cx-bodyW*.5f,cy-bodyH*.5f,cx+bodyW*.5f,cy+bodyH*.5f,dp(8),dp(8),p);
-   fill(c,0xff63818d);c.drawRoundRect(cx-bodyW*.44f,cy-bodyH*.43f,cx+bodyW*.44f,cy+bodyH*.35f,dp(6),dp(6),p);
-   for(int i=-1;i<=1;i+=2){float wx=cx+i*bodyW*.34f;fill(c,0xff18232a);c.drawCircle(wx,cy+bodyH*.62f,dp(17)*scale,p);fill(c,0xffa9b9bf);c.drawCircle(wx,cy+bodyH*.62f,dp(8)*scale,p);}
-   for(int i=0;i<4;i++){String k=KEYS[i];float mx=cx+(i-1.5f)*dp(34)*scale;boolean on=active.contains(k);fill(c,on?0xff55d8a4:0xff415762);c.drawRoundRect(mx-dp(13)*scale,cy-dp(31)*scale,mx+dp(13)*scale,cy-dp(12)*scale,dp(4),dp(4),p);if(on){fill(c,0xffe7fff5);c.drawCircle(mx,cy-dp(22)*scale,dp(4)*scale,p);}}
-   fill(c,0xff263640);p.setTextSize(dp(10));p.setTextAlign(Paint.Align.CENTER);c.drawText("TEST RIG",cx,cy+bodyH+dp(29),p);
+   float cx=w*.5f+vehicleX,cy=h*.67f,scale=Math.min((w-dp(80))/(12f*48f),(h*.52f)/(8f*48f));
+   if(builtParts.length()==0){fill(c,0xff526d78);p.setTextSize(dp(15));p.setTextAlign(Paint.Align.CENTER);c.drawText("No parts in Build Room yet",w*.5f,cy,p);}
+   else{c.save();c.translate(cx-(12f*48f*scale)*.5f,cy-(8f*48f*scale)*.5f);c.scale(scale,scale);
+    for(int i=0;i<builtParts.length();i++){try{JSONObject part=builtParts.getJSONObject(i);float px=(float)part.getDouble("x"),py=(float)part.getDouble("y"),pw=(float)part.getDouble("w"),ph=(float)part.getDouble("h");String id=part.optString("id","part");int rot=part.optInt("rotation",0);c.save();c.rotate(rot,px+pw*.5f,py+ph*.5f);
+      fill(c,0xff263640);c.drawRoundRect(px+2,py+3,px+pw-2,py+ph-2,5,5,p);
+      int face=(id.contains("frame")?0xff587887:(id.contains("wheel")||id.contains("track")?0xff8c9a9d:(id.contains("armor")||id.contains("armour")?0xffc18a42:0xff738c95)));
+      fill(c,face);if(id.contains("frame")){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(5,Math.min(pw,ph)*.13f));c.drawRect(px+4,py+4,px+pw-4,py+ph-4,p);p.setStyle(Paint.Style.FILL);}else c.drawRoundRect(px+3,py+3,px+pw-3,py+ph-3,4,4,p);
+      fill(c,0xffe6ad4c);float[][] pts={{px+pw*.5f,py},{px+pw,py+ph*.5f},{px+pw*.5f,py+ph},{px,py+ph*.5f}};for(float[] q:pts)c.drawCircle(q[0],q[1],Math.max(2.5f,Math.min(pw,ph)*.055f),p);
+      c.restore();}catch(Exception ignored){}}
+    c.restore();}
+   p.setTextAlign(Paint.Align.CENTER);
    if(!active.isEmpty()){p.setTextSize(dp(11));p.setColor(Color.WHITE);StringBuilder s=new StringBuilder("ACTIVE: ");for(String k:new String[]{"A","B","C","D"})if(active.contains(k))s.append(k).append(" ").append(labels.get(k)).append("   ");c.drawText(s.toString(),w*.5f,h*.90f,p);}
   }
  }
