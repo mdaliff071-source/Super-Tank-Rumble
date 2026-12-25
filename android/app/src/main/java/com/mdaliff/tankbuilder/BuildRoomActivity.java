@@ -27,6 +27,8 @@ public final class BuildRoomActivity extends Activity {
  private boolean multiTouch=false;
  private float lastAngle=0,lastDistance=0,lastMidX=0,lastMidY=0,rotationAccumulator=0;
  private volatile int selectedPartId=0;
+ private volatile boolean moveQueued=false;
+ private volatile float pendingMoveX=0,pendingMoveY=0;
  private final java.util.ArrayList<Runnable> pendingNative=new java.util.ArrayList<>();
 
  @Override public void onCreate(Bundle b){
@@ -51,7 +53,7 @@ public final class BuildRoomActivity extends Activity {
   try{
    InputStream in=getAssets().open("part_catalogue.json");ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=in.read(buf))>0)out.write(buf,0,n);
    JSONObject root=new JSONObject(new String(out.toByteArray(),"UTF-8"));JSONArray cats=root.getJSONArray("categories");
-   for(int c=0;c<cats.length();c++){JSONObject cat=cats.getJSONObject(c);if("weapons".equals(cat.getString("id")))continue;TextView label=new TextView(this);label.setText(cat.getString("title").toUpperCase());label.setTextColor(0xFF75C8FF);label.setPadding(8,14,4,5);list.addView(label);
+   for(int c=0;c<cats.length();c++){JSONObject cat=cats.getJSONObject(c);TextView label=new TextView(this);label.setText(cat.getString("title").toUpperCase());label.setTextColor(0xFF75C8FF);label.setPadding(8,14,4,5);list.addView(label);
     JSONArray items=cat.getJSONArray("items");
     for(int i=0;i<items.length();i++){JSONObject p=items.getJSONObject(i);String id=p.getString("id"),name=p.getString("name");int w=p.getInt("gridWidth"),h=p.getInt("gridHeight");float mass=(float)p.getDouble("mass");
      Button item=new Button(this);item.setText(name+"\n"+describePart(id)+"  •  "+p.getString("rarity"));item.setTextSize(10);item.setAllCaps(false);item.setGravity(Gravity.CENTER_VERTICAL|Gravity.LEFT);item.setOnClickListener(v->{selectedId=id;status.setText("Selected: "+name+" | tap canvas to place");});
@@ -132,9 +134,19 @@ public final class BuildRoomActivity extends Activity {
     float x=e.getX(),y=e.getY();
     if(Math.abs(x-downX)+Math.abs(y-downY)>dp(5))dragged=true;
     if(dragged){
-     final float sx0=downX,sy0=downY;final int gx=(int)Math.floor(x),gy=(int)Math.floor(y);
-     final String selectedPart=selectedId;
-     queueEvent(()->{int hit=downHit[0];if(hit==0)hit=NativeBuilder.hitTest(sx0,sy0);if(hit==0){int[] origin=NativeBuilder.screenToGrid(sx0,sy0);hit=NativeBuilder.place(selectedPart,origin[0],origin[1]);}if(hit!=0){downHit[0]=hit;selectedPartId=hit;int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}});
+     pendingMoveX=x;pendingMoveY=y;
+     if(!moveQueued){
+      moveQueued=true;
+      final float sx0=downX,sy0=downY;
+      queueEvent(()->{
+       try{
+        float tx=pendingMoveX,ty=pendingMoveY;
+        int hit=downHit[0];if(hit==0)hit=NativeBuilder.hitTest(sx0,sy0);
+        if(hit==0){int[] origin=NativeBuilder.screenToGrid(sx0,sy0);hit=NativeBuilder.place(selectedId,origin[0],origin[1]);}
+        if(hit!=0){downHit[0]=hit;selectedPartId=hit;int[] target=NativeBuilder.screenToGrid(tx,ty);NativeBuilder.move(hit,target[0],target[1]);}
+       }finally{moveQueued=false;}
+      });
+     }
     }
     return true;
    }
@@ -146,7 +158,7 @@ public final class BuildRoomActivity extends Activity {
      if(useHammer&&!moved){long now=android.os.SystemClock.uptimeMillis();boolean doubleTap=now-lastHammerTap<450&&Math.abs(x-lastHammerX)+Math.abs(y-lastHammerY)<dp(24);boolean strong=!doubleTap;boolean changed=NativeBuilder.setJointState(x,y,strong);if(changed){lastHammerTap=doubleTap?0:now;lastHammerX=x;lastHammerY=y;status.post(()->status.setText(strong?"Joint locked. Double-tap this joint to loosen.":"Joint loosened; connector will wobble."));return;}}
      int hit=NativeBuilder.hitTest(startX,startY);
      int[] cell=NativeBuilder.screenToGrid(x,y);
-     if(hit!=0){if(!moved)selectedPartId=hit;}
+     if(hit!=0){if(moved){int[] target=NativeBuilder.screenToGrid(x,y);NativeBuilder.move(hit,target[0],target[1]);}else selectedPartId=hit;}
      else if(!moved){int id=NativeBuilder.place(partToPlace,cell[0],cell[1]);if(id!=0)selectedPartId=id;}
      String info=NativeBuilder.stats();status.post(()->status.setText(info+"  |  drag to move; two-finger twist to rotate"));
     });return true;
