@@ -11,8 +11,7 @@ func configure(kind, label):
     _rebuild()
 
 func _ready():
-    if get_child_count() == 0:
-        _rebuild()
+    _rebuild()
 
 func _rebuild():
     for child in get_children():
