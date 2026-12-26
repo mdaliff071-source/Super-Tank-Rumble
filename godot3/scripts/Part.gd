@@ -25,15 +25,15 @@ func _rebuild():
             sockets = [Vector2(-60,0),Vector2(60,0),Vector2(0,-34),Vector2(0,34)]
         "white_armour":
             fill = Color("#e8f1f4")
-            shape_points = PoolVector2Array([Vector2(-55,-28),Vector2(38,-28),Vector2(57,-12),Vector2(57,26),Vector2(-42,26),Vector2(-57,10)])
+            shape_points = PoolVector2Array([Vector2(-58,-17),Vector2(-42,-31),Vector2(28,-31),Vector2(55,-19),Vector2(61,8),Vector2(48,29),Vector2(-43,29),Vector2(-61,12)])
             sockets = [Vector2(-55,0),Vector2(57,0),Vector2(0,26)]
         "yellow_armour":
             fill = Color("#f4c52e")
-            shape_points = PoolVector2Array([Vector2(-56,-25),Vector2(42,-25),Vector2(58,-8),Vector2(48,28),Vector2(-45,28),Vector2(-58,8)])
+            shape_points = PoolVector2Array([Vector2(-60,-15),Vector2(-44,-29),Vector2(30,-29),Vector2(59,-14),Vector2(55,17),Vector2(43,30),Vector2(-45,30),Vector2(-62,11)])
             sockets = [Vector2(-56,0),Vector2(58,0),Vector2(0,28)]
         "engine":
             fill = Color("#bd6541")
-            shape_points = PoolVector2Array([Vector2(-45,-28),Vector2(34,-28),Vector2(49,-14),Vector2(49,14),Vector2(34,28),Vector2(-45,28)])
+            shape_points = PoolVector2Array([Vector2(-51,-21),Vector2(-39,-31),Vector2(24,-31),Vector2(36,-23),Vector2(51,-10),Vector2(51,18),Vector2(38,29),Vector2(-39,29),Vector2(-51,17)])
             sockets = [Vector2(-45,0),Vector2(49,0)]
         "wheel":
             fill = Color("#333b45")
@@ -111,9 +111,47 @@ func _rebuild():
             _circle(Vector2(bx,16),3.2,Color("#263b4b"),12)
             _circle(Vector2(bx,16),1.2,Color("#e5f4fa"),8)
         _line(Vector2(-34,0),Vector2(34,0),Color(0.04,0.12,0.19,0.18),2)
+    if part_kind == "white_armour" or part_kind == "yellow_armour":
+        var panel_color = Color("#a9bac5") if part_kind == "white_armour" else Color("#c58c18")
+        _poly(PoolVector2Array([Vector2(-43,-17),Vector2(-31,-25),Vector2(25,-25),Vector2(45,-14),Vector2(42,5),Vector2(-37,5)]), Color(1,1,1,0.28))
+        _line(Vector2(-40,12),Vector2(39,12),panel_color,3)
+        _line(Vector2(-27,-18),Vector2(28,-18),Color(1,1,1,0.42),2)
+        for bolt in [Vector2(-46,-10),Vector2(45,-7),Vector2(-40,20),Vector2(39,20)]:
+            _circle(bolt,3.8,Color("#344653"),12)
+            _circle(bolt,1.5,Color("#f1f7fa"),8)
+    elif part_kind == "engine":
+        _poly(PoolVector2Array([Vector2(-34,-18),Vector2(25,-18),Vector2(40,-7),Vector2(40,15),Vector2(-34,15)]),Color("#344957"))
+        for fin in range(5):
+            var fx = -24 + fin * 12
+            _line(Vector2(fx,-15),Vector2(fx,12),Color("#d4e1e8"),4)
+            _line(Vector2(fx+3,-14),Vector2(fx+3,12),Color("#536c7b"),2)
+        _circle(Vector2(-37,0),9,Color("#263945"),24)
+        _circle(Vector2(-37,0),4,Color("#d7e4e9"),16)
+        _line(Vector2(35,-8),Vector2(48,-8),Color("#d9e5e9"),5)
+        _line(Vector2(35,8),Vector2(48,8),Color("#273b49"),5)
+        for bolt in [Vector2(-40,-22),Vector2(39,-20),Vector2(-40,21),Vector2(39,21)]:
+            _circle(bolt,3,Color("#e0e8eb"),12)
+    elif part_kind == "frame":
+        _line(Vector2(-43,-17),Vector2(42,-17),Color("#9bdcff"),5)
+        _line(Vector2(-43,17),Vector2(42,17),Color("#123d59"),5)
+        for hole_x in [-28,0,28]:
+            _circle(Vector2(hole_x,0),7,Color("#123b57"),16)
+            _circle(Vector2(hole_x,0),3,Color("#69b7df"),12)
+    elif part_kind == "track":
+        for tread in range(9):
+            var tx = -48 + tread * 12
+            _line(Vector2(tx,-27),Vector2(tx+5,-19),Color("#b9c8d0"),3)
+            _line(Vector2(tx,27),Vector2(tx+5,19),Color("#b9c8d0"),3)
+
     for socket in sockets:
         _circle(socket,6,Color("#142b3b"),16)
         _circle(socket,2.5,Color("#f4fbff"),12)
+
+func _poly(points, color):
+    var poly = Polygon2D.new()
+    poly.polygon = points
+    poly.color = color
+    add_child(poly)
 
 func _circle_points(radius,count):
     var arr = PoolVector2Array()
