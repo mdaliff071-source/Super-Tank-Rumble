@@ -40,6 +40,14 @@ const TARGET_SIZES = {
 }
 
 func configure(kind, label):
+    if kind == "wheel": kind = "wheel_large"
+    elif kind == "white_armour": kind = "armor_blue"
+    elif kind == "yellow_armour": kind = "armor_yellow"
+    elif kind == "frame": kind = "armor_green"
+    elif kind == "spring": kind = "suspension_spring"
+    elif kind == "track": kind = "track_unit"
+    elif kind == "battery": kind = "energy_cell"
+    elif kind == "connector": kind = "joint_hub"
     part_kind = kind
     part_label = label
     _rebuild()
