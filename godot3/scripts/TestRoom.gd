@@ -43,28 +43,73 @@ func _spawn_saved_build():
     if BuildData.parts.empty():
         _make_sample_vehicle()
         return
+
     vehicle = RigidBody2D.new()
     vehicle.name = "SavedVehicle"
     vehicle.position = Vector2(480,290)
-    vehicle.mass = max(3.0, float(BuildData.parts.size())*1.2)
-    vehicle.friction = 1.0
-    vehicle.linear_damp = 0.15
-    vehicle.angular_damp = 0.8
+    vehicle.mass = max(8.0, float(BuildData.parts.size()) * 2.0)
+    vehicle.friction = 1.2
+    vehicle.linear_damp = 0.12
+    vehicle.angular_damp = 1.4
+    vehicle.can_sleep = false
     add_child(vehicle)
+
+    var hull_shape = CollisionShape2D.new()
+    var hull = RectangleShape2D.new()
+    hull.extents = Vector2(105,24)
+    hull_shape.shape = hull
+    vehicle.add_child(hull_shape)
+
     var origin = Vector2(480,240)
     for data in BuildData.parts:
+        var local_pos = data.position - origin
+        if data.kind == "wheel":
+            _make_physical_wheel(local_pos, data.rotation)
+            continue
+
         var part = preload("res://scenes/Part.tscn").instance()
         part.configure(data.kind,data.label)
-        part.position = data.position-origin
+        part.position = local_pos
         part.rotation = data.rotation
         vehicle.add_child(part)
-        if data.kind == "wheel":
-            wheel_nodes.append(part)
+
         var collision = CollisionPolygon2D.new()
         collision.polygon = part.shape_points
-        collision.position = part.position
-        collision.rotation = part.rotation
+        collision.position = local_pos
+        collision.rotation = data.rotation
         vehicle.add_child(collision)
+
+func _make_physical_wheel(local_pos, wheel_rotation):
+    var wheel_body = RigidBody2D.new()
+    wheel_body.name = "PhysicsWheel" + str(wheel_nodes.size())
+    wheel_body.position = vehicle.position + local_pos
+    wheel_body.mass = 2.4
+    wheel_body.friction = 2.2
+    wheel_body.bounce = 0.0
+    wheel_body.linear_damp = 0.08
+    wheel_body.angular_damp = 0.12
+    wheel_body.can_sleep = false
+    add_child(wheel_body)
+
+    var circle_shape = CircleShape2D.new()
+    circle_shape.radius = 29.0
+    var collision = CollisionShape2D.new()
+    collision.shape = circle_shape
+    wheel_body.add_child(collision)
+
+    var wheel_visual = preload("res://scenes/Part.tscn").instance()
+    wheel_visual.configure("wheel", "Wheel")
+    wheel_visual.rotation = wheel_rotation
+    wheel_body.add_child(wheel_visual)
+    wheel_nodes.append(wheel_body)
+
+    var joint = PinJoint2D.new()
+    joint.name = "WheelJoint" + str(wheel_nodes.size())
+    joint.position = wheel_body.position
+    add_child(joint)
+    joint.node_a = joint.get_path_to(vehicle)
+    joint.node_b = joint.get_path_to(wheel_body)
+    joint.disable_collision = true
 
 func _make_sample_vehicle():
     BuildData.parts = [
@@ -120,18 +165,18 @@ func _set_drive(axis):
     drive_axis = axis
 
 func _physics_process(delta):
+    cloud_offset += delta * 16.0
     if vehicle != null and is_instance_valid(vehicle) and drive_axis != 0.0:
-        vehicle.apply_central_force(Vector2(drive_axis * 1800.0, 0.0))
         vehicle.sleeping = false
-
-func _process(delta):
-    cloud_offset += delta*16.0
-    if vehicle != null and is_instance_valid(vehicle):
-        var speed = vehicle.linear_velocity.x
+        vehicle.apply_central_force(Vector2(drive_axis * 420.0, 0.0))
         for wheel in wheel_nodes:
             if is_instance_valid(wheel):
-                wheel.rotation += speed * delta / 30.0
+                wheel.sleeping = false
+                wheel.apply_torque_impulse(drive_axis * 14000.0 * delta)
     update()
+
+func _process(delta):
+    pass
 
 func _reset():
     get_tree().reload_current_scene()
