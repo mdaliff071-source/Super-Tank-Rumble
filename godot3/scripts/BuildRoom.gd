@@ -1,6 +1,7 @@
 extends Node2D
 const PART_SCENE = preload("res://scenes/Part.tscn")
 var parts = []
+var connections = []
 var selected = null
 var dragging = false
 var drag_offset = Vector2.ZERO
@@ -27,6 +28,20 @@ func _draw():
     for y in range(96, 400, 24):
         draw_line(Vector2(20, y), Vector2(940, y), Color(0.10,0.39,0.64,0.32), 1)
     draw_rect(canvas_rect, Color("#b9e7ff"), false, 3)
+    for link in BuildData.connections:
+        var ai = int(link.get("a", -1))
+        var bi = int(link.get("b", -1))
+        if ai >= 0 and bi >= 0 and ai < parts.size() and bi < parts.size():
+            var ap = parts[ai]
+            var bp = parts[bi]
+            if is_instance_valid(ap) and is_instance_valid(bp):
+                var asockets = ap.get_world_sockets()
+                var bsockets = bp.get_world_sockets()
+                var ax = int(link.get("as", 0))
+                var bx = int(link.get("bs", 0))
+                if ax < asockets.size() and bx < bsockets.size():
+                    draw_line(asockets[ax], bsockets[bx], Color("#253d4a"), 8, true)
+                    draw_line(asockets[ax], bsockets[bx], Color("#d8e8ee"), 3, true)
     if selected != null and is_instance_valid(selected):
         draw_arc(selected.position, selected.hit_radius + 8, 0, PI * 2, 48, Color("#fff36a"), 3, true)
 
@@ -95,6 +110,7 @@ func _add_part(kind, label):
     _save_build()
 
 func _restore_build():
+    BuildData.connections = BuildData.connections if BuildData.has("connections") else []
     for data in BuildData.parts:
         var p = PART_SCENE.instance()
         p.configure(data.kind, data.label)
@@ -109,6 +125,7 @@ func _save_build():
         if is_instance_valid(p):
             saved.append({"kind":p.part_kind, "label":p.part_label, "position":p.position, "rotation":p.rotation})
     BuildData.parts = saved
+    update()
 
 func _select(p):
     selected = p
@@ -136,6 +153,7 @@ func _input(event):
             touch_points.erase(event.index)
             if touch_points.size() == 0:
                 dragging = false
+                _try_snap_part(selected)
                 _save_build()
     elif event is InputEventScreenDrag:
         touch_points[event.index] = event.position
@@ -153,6 +171,7 @@ func _input(event):
             _begin_drag(event.position)
         elif not event.pressed:
             dragging = false
+            _try_snap_part(selected)
             _save_build()
     elif event is InputEventMouseMotion and dragging and selected != null and Input.is_mouse_button_pressed(BUTTON_LEFT):
         selected.position = event.position + drag_offset
@@ -178,6 +197,17 @@ func _rotate_selected():
 func _remove_selected():
     if selected == null:
         return
+    var removed_index = parts.find(selected)
+    var kept_links = []
+    for link in BuildData.connections:
+        var ai = int(link.get("a", -1))
+        var bi = int(link.get("b", -1))
+        if ai == removed_index or bi == removed_index:
+            continue
+        if ai > removed_index: link["a"] = ai - 1
+        if bi > removed_index: link["b"] = bi - 1
+        kept_links.append(link)
+    BuildData.connections = kept_links
     parts.erase(selected)
     selected.queue_free()
     selected = null
@@ -187,3 +217,45 @@ func _remove_selected():
 func _open_test():
     _save_build()
     get_tree().change_scene("res://scenes/TestRoom.tscn")
+
+# Snap the selected part to the nearest one of the four mechanical locks.
+# A successful snap stores a persistent connection between the two socket indices.
+func _try_snap_part(part):
+    if part == null or not is_instance_valid(part):
+        return
+    var part_index = parts.find(part)
+    if part_index < 0:
+        return
+    var own_sockets = part.get_world_sockets()
+    var best_distance = 34.0
+    var best_target = Vector2.ZERO
+    var best_own_index = -1
+    var best_other_index = -1
+    var best_other_socket = -1
+    for other_index in range(parts.size()):
+        if other_index == part_index:
+            continue
+        var other = parts[other_index]
+        if not is_instance_valid(other):
+            continue
+        var other_sockets = other.get_world_sockets()
+        for own_index in range(own_sockets.size()):
+            for other_socket in range(other_sockets.size()):
+                var distance = own_sockets[own_index].distance_to(other_sockets[other_socket])
+                if distance < best_distance:
+                    best_distance = distance
+                    best_target = other_sockets[other_socket]
+                    best_own_index = own_index
+                    best_other_index = other_index
+                    best_other_socket = other_socket
+    if best_own_index >= 0:
+        part.position += best_target - own_sockets[best_own_index]
+        var duplicate = false
+        for link in BuildData.connections:
+            if int(link.get("a",-1)) == part_index and int(link.get("b",-1)) == best_other_index:
+                if int(link.get("as",-1)) == best_own_index and int(link.get("bs",-1)) == best_other_socket:
+                    duplicate = true
+        if not duplicate:
+            BuildData.connections.append({"a":part_index,"as":best_own_index,"b":best_other_index,"bs":best_other_socket})
+        status_label.text = "Attached: %s" % part.part_label
+        update()
