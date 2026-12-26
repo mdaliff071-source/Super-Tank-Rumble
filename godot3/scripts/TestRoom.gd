@@ -155,7 +155,7 @@ func _make_ui():
     right.connect("button_up",self,"_set_drive",[0.0])
     root.add_child(right)
     var note = Label.new()
-    note.text = "Your saved polygon build is loaded here. Hold DRIVE to move."
+    note.text = "Your saved sprite build is loaded here. Hold DRIVE to move."
     note.rect_position = Vector2(360,470)
     note.add_color_override("font_color",Color("#173d50"))
     root.add_child(note)
