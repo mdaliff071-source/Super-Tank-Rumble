@@ -49,7 +49,7 @@ func _make_ui():
     tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(tray)
     var heading = Label.new()
-    heading.text = "POLYGON PART BUNDLE  •  TAP TO ADD"
+    heading.text = "PNG SPRITE PARTS  •  TAP TO ADD"
     heading.rect_position = Vector2(18, 426)
     heading.add_color_override("font_color", Color("#d5f1ff"))
     root.add_child(heading)
@@ -61,7 +61,7 @@ func _make_ui():
     row.rect_min_size = Vector2(0, 68)
     row.add_constant_override("separation", 9)
     scroll.add_child(row)
-    var entries = [["FRAME","frame"],["WHITE ARMOUR","white_armour"],["YELLOW ARMOUR","yellow_armour"],["ENGINE","engine"],["WHEEL","wheel"],["SPRING","spring"],["TRACK","track"],["BATTERY","battery"],["LIGHT","light"],["CONNECTOR","connector"]]
+    var entries = [["GREEN ARMOR","armor_green"],["BLUE ARMOR","armor_blue"],["YELLOW ARMOR","armor_yellow"],["RED ARMOR","armor_red"],["TURRET SHELL","turret_shell"],["ENGINE","engine"],["LARGE WHEEL","wheel_large"],["SMALL WHEEL","wheel_small"],["TRACK","track_unit"],["SUSPENSION","suspension_spring"],["JOINT HUB","joint_hub"],["HINGE ARM","hinge_arm"],["POWER MODULE","power_module"],["ENERGY CELL","energy_cell"],["RADAR","radar_dome"],["EXHAUST","exhaust_module"]]
     for entry in entries:
         var b = Button.new()
         b.text = entry[0]
