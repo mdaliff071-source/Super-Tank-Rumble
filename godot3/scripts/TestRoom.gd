@@ -64,7 +64,7 @@ func _spawn_saved_build():
     for data in BuildData.parts:
         var local_pos = data.position - origin
         if data.kind == "wheel" or data.kind == "wheel_large" or data.kind == "wheel_small":
-            _make_physical_wheel(local_pos, data.rotation)
+            _make_physical_wheel(local_pos, data.rotation, data.kind)
             continue
 
         var part = preload("res://scenes/Part.tscn").instance()
@@ -86,7 +86,7 @@ func _spawn_saved_build():
         collision.rotation = data.rotation
         vehicle.add_child(collision)
 
-func _make_physical_wheel(local_pos, wheel_rotation):
+func _make_physical_wheel(local_pos, wheel_rotation, wheel_kind):
     var wheel_body = RigidBody2D.new()
     wheel_body.name = "PhysicsWheel" + str(wheel_nodes.size())
     wheel_body.position = vehicle.position + local_pos
@@ -99,13 +99,14 @@ func _make_physical_wheel(local_pos, wheel_rotation):
     add_child(wheel_body)
 
     var circle_shape = CircleShape2D.new()
-    circle_shape.radius = 29.0
+    circle_shape.radius = 21.0 if wheel_kind == "wheel_small" else 29.0
     var collision = CollisionShape2D.new()
     collision.shape = circle_shape
     wheel_body.add_child(collision)
 
     var wheel_visual = preload("res://scenes/Part.tscn").instance()
-    wheel_visual.configure("wheel_large", "Large Wheel")
+    var wheel_label = "Small Wheel" if wheel_kind == "wheel_small" else "Large Wheel"
+    wheel_visual.configure(wheel_kind, wheel_label)
     wheel_visual.rotation = wheel_rotation
     wheel_body.add_child(wheel_visual)
     wheel_nodes.append(wheel_body)
