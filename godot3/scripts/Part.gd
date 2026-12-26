@@ -66,86 +66,139 @@ func _rebuild():
     hit_radius = 72
     if part_kind == "wheel":
         hit_radius = 38
+    # Layered polygon rendering: shadow, bevel, inset panels, seams and fasteners.
     var shadow = Polygon2D.new()
     var shadow_points = PoolVector2Array()
     for point in shape_points:
-        shadow_points.append(point + Vector2(5,7))
+        shadow_points.append(point + Vector2(6,9))
     shadow.polygon = shadow_points
-    shadow.color = Color(0.02,0.08,0.13,0.42)
+    shadow.color = Color(0.015,0.045,0.075,0.58)
     add_child(shadow)
+
+    var bevel = Polygon2D.new()
+    bevel.polygon = _inset_points(shape_points, 5.0)
+    bevel.color = fill.darkened(0.30)
+    add_child(bevel)
+
     var body = Polygon2D.new()
-    body.polygon = shape_points
+    body.polygon = _inset_points(shape_points, 8.0)
     body.color = fill
     add_child(body)
-    var facet = Polygon2D.new()
-    facet.polygon = PoolVector2Array([shape_points[0],shape_points[1],shape_points[2],Vector2(12,-5)])
-    facet.color = Color(1,1,1,0.24)
-    add_child(facet)
+
+    var top_facet = Polygon2D.new()
+    top_facet.polygon = PoolVector2Array([shape_points[0],shape_points[1],shape_points[2],shape_points[3],Vector2(22,-5),Vector2(-28,2)])
+    top_facet.color = fill.lightened(0.30)
+    add_child(top_facet)
+
+    var lower_facet = Polygon2D.new()
+    lower_facet.polygon = PoolVector2Array([Vector2(-42,12),Vector2(43,12),shape_points[5],shape_points[6],shape_points[7]])
+    lower_facet.color = fill.darkened(0.24)
+    add_child(lower_facet)
+
     var rim = Line2D.new()
     rim.points = shape_points
     rim.closed = true
-    rim.width = 4
-    rim.default_color = Color("#e9f8ff")
+    rim.width = 3.0
+    rim.default_color = Color("#d9e9f0")
     add_child(rim)
+
     if part_kind == "wheel":
-        _circle(Vector2.ZERO,25,Color("#151e27"),32)
-        _circle(Vector2.ZERO,21,Color("#465866"),32)
-        _circle(Vector2.ZERO,16,Color("#9eafbb"),32)
-        _circle(Vector2.ZERO,12,Color("#526674"),24)
-        _circle(Vector2.ZERO,6,Color("#17232d"),20)
-        for i in range(16):
-            var a = PI*2.0*float(i)/16.0
-            _line(Vector2(cos(a)*23,sin(a)*23),Vector2(cos(a)*29,sin(a)*29),Color("#aab9c3"),3)
-            _circle(Vector2(cos(a)*12,sin(a)*12),1.8,Color("#e4edf2"),8)
-        _circle(Vector2(-6,-7),4,Color(1,1,1,0.20),16)
+        _circle(Vector2.ZERO,29,Color("#101820"),48)
+        _circle(Vector2.ZERO,25,Color("#344653"),48)
+        _circle(Vector2.ZERO,20,Color("#8d9eaa"),40)
+        _circle(Vector2.ZERO,16,Color("#425665"),40)
+        _circle(Vector2.ZERO,11,Color("#aebdc6"),32)
+        _circle(Vector2.ZERO,6,Color("#17232c"),24)
+        for i in range(20):
+            var a = PI*2.0*float(i)/20.0
+            var p1 = Vector2(cos(a),sin(a))*22
+            var p2 = Vector2(cos(a),sin(a))*28
+            _line(p1,p2,Color("#c3d0d7"),2.5)
+        for i in range(8):
+            var a2 = PI*2.0*float(i)/8.0
+            var bolt_pos = Vector2(cos(a2),sin(a2))*14
+            _circle(bolt_pos,2.5,Color("#253540"),12)
+            _circle(bolt_pos+Vector2(-0.6,-0.6),1.0,Color("#f0f5f7"),8)
+        _circle(Vector2(-7,-8),5,Color(1,1,1,0.16),20)
     elif part_kind == "spring":
-        for i in range(7):
-            var x = -30+i*9
-            _line(Vector2(x,-12 if i%2==0 else 12),Vector2(x+7,12 if i%2==0 else -12),Color("#e4fff8"),3)
-    else:
-        _line(Vector2(-25,-9),Vector2(24,-9),Color(1,1,1,0.55),3)
-        _line(Vector2(-25,14),Vector2(24,14),Color(0,0,0,0.18),2)
-        for bx in [-34, 34]:
-            _circle(Vector2(bx,-16),3.2,Color("#263b4b"),12)
-            _circle(Vector2(bx,-16),1.2,Color("#e5f4fa"),8)
-            _circle(Vector2(bx,16),3.2,Color("#263b4b"),12)
-            _circle(Vector2(bx,16),1.2,Color("#e5f4fa"),8)
-        _line(Vector2(-34,0),Vector2(34,0),Color(0.04,0.12,0.19,0.18),2)
-    if part_kind == "white_armour" or part_kind == "yellow_armour":
-        var panel_color = Color("#a9bac5") if part_kind == "white_armour" else Color("#c58c18")
-        _poly(PoolVector2Array([Vector2(-43,-17),Vector2(-31,-25),Vector2(25,-25),Vector2(45,-14),Vector2(42,5),Vector2(-37,5)]), Color(1,1,1,0.28))
-        _line(Vector2(-40,12),Vector2(39,12),panel_color,3)
-        _line(Vector2(-27,-18),Vector2(28,-18),Color(1,1,1,0.42),2)
-        for bolt in [Vector2(-46,-10),Vector2(45,-7),Vector2(-40,20),Vector2(39,20)]:
-            _circle(bolt,3.8,Color("#344653"),12)
-            _circle(bolt,1.5,Color("#f1f7fa"),8)
+        _line(Vector2(-43,0),Vector2(43,0),Color("#263c49"),5)
+        for i in range(9):
+            var sx = -35.0 + i*8.7
+            var sy = -13.0 if i%2==0 else 13.0
+            _line(Vector2(sx,sy),Vector2(sx+8.7,-sy),Color("#d7e2e8"),5)
+            _line(Vector2(sx+1,sy-1),Vector2(sx+8,-sy-1),Color("#ffffff"),1.4)
+        _circle(Vector2(-42,0),7,Color("#536b79"),20)
+        _circle(Vector2(42,0),7,Color("#536b79"),20)
+    elif part_kind == "white_armour" or part_kind == "yellow_armour":
+        var panel = Color("#b9cbd4") if part_kind == "white_armour" else Color("#d39b16")
+        _poly(PoolVector2Array([Vector2(-42,-17),Vector2(-30,-25),Vector2(22,-25),Vector2(43,-13),Vector2(37,1),Vector2(-36,1)]),fill.lightened(0.22))
+        _poly(PoolVector2Array([Vector2(-36,5),Vector2(39,5),Vector2(43,17),Vector2(30,24),Vector2(-32,22)]),fill.darkened(0.17))
+        _line(Vector2(-37,-5),Vector2(36,-5),Color("#f4fbff",0.72),2)
+        _line(Vector2(-30,10),Vector2(31,10),panel,3)
+        _line(Vector2(-18,-20),Vector2(-8,-7),Color("#ffffff",0.45),2)
+        for bolt in [Vector2(-46,-10),Vector2(45,-7),Vector2(-40,20),Vector2(39,20),Vector2(0,-26)]:
+            _circle(bolt,4,Color("#344653"),16)
+            _circle(bolt,2.2,Color("#aebdc6"),12)
+            _line(bolt+Vector2(-1.1,0),bolt+Vector2(1.1,0),Color("#253540"),1)
     elif part_kind == "engine":
-        _poly(PoolVector2Array([Vector2(-34,-18),Vector2(25,-18),Vector2(40,-7),Vector2(40,15),Vector2(-34,15)]),Color("#344957"))
-        for fin in range(5):
-            var fx = -24 + fin * 12
-            _line(Vector2(fx,-15),Vector2(fx,12),Color("#d4e1e8"),4)
-            _line(Vector2(fx+3,-14),Vector2(fx+3,12),Color("#536c7b"),2)
-        _circle(Vector2(-37,0),9,Color("#263945"),24)
-        _circle(Vector2(-37,0),4,Color("#d7e4e9"),16)
-        _line(Vector2(35,-8),Vector2(48,-8),Color("#d9e5e9"),5)
-        _line(Vector2(35,8),Vector2(48,8),Color("#273b49"),5)
-        for bolt in [Vector2(-40,-22),Vector2(39,-20),Vector2(-40,21),Vector2(39,21)]:
-            _circle(bolt,3,Color("#e0e8eb"),12)
+        _poly(PoolVector2Array([Vector2(-34,-19),Vector2(25,-19),Vector2(42,-8),Vector2(42,15),Vector2(-34,15)]),Color("#263d4b"))
+        _poly(PoolVector2Array([Vector2(-30,-16),Vector2(22,-16),Vector2(35,-7),Vector2(35,1),Vector2(-30,1)]),Color("#718b99"))
+        for fin in range(6):
+            var fx = -24 + fin*10
+            _poly(PoolVector2Array([Vector2(fx,-14),Vector2(fx+4,-14),Vector2(fx+4,13),Vector2(fx,13)]),Color("#d2e0e6"))
+            _line(Vector2(fx+4,-12),Vector2(fx+4,12),Color("#344b59"),1.5)
+        _circle(Vector2(-39,0),10,Color("#1c2b35"),28)
+        _circle(Vector2(-39,0),5,Color("#91a7b3"),20)
+        _circle(Vector2(-39,0),2,Color("#263c49"),12)
+        _line(Vector2(36,-9),Vector2(50,-9),Color("#d7e2e8"),6)
+        _line(Vector2(36,8),Vector2(50,8),Color("#435b69"),6)
+        _poly(PoolVector2Array([Vector2(-12,18),Vector2(15,18),Vector2(19,26),Vector2(-16,26)]),Color("#536b78"))
+        for bolt in [Vector2(-42,-23),Vector2(39,-20),Vector2(-40,21),Vector2(39,21)]:
+            _circle(bolt,3.5,Color("#253844"),14)
+            _circle(bolt,1.5,Color("#dce8ed"),10)
     elif part_kind == "frame":
-        _line(Vector2(-43,-17),Vector2(42,-17),Color("#9bdcff"),5)
-        _line(Vector2(-43,17),Vector2(42,17),Color("#123d59"),5)
-        for hole_x in [-28,0,28]:
-            _circle(Vector2(hole_x,0),7,Color("#123b57"),16)
-            _circle(Vector2(hole_x,0),3,Color("#69b7df"),12)
+        _poly(PoolVector2Array([Vector2(-49,-20),Vector2(47,-20),Vector2(47,-11),Vector2(-49,-11)]),Color("#9bdcff"))
+        _poly(PoolVector2Array([Vector2(-49,11),Vector2(47,11),Vector2(47,20),Vector2(-49,20)]),Color("#123d59"))
+        for hole_x in [-36,-18,0,18,36]:
+            _circle(Vector2(hole_x,0),8,Color("#123b57"),20)
+            _circle(Vector2(hole_x,0),4,Color("#69b7df"),16)
+            _circle(Vector2(hole_x,0),1.8,Color("#e7f8ff"),12)
+        _line(Vector2(-48,-27),Vector2(48,-27),Color("#d6f1ff"),2)
     elif part_kind == "track":
+        _poly(PoolVector2Array([Vector2(-49,-20),Vector2(49,-20),Vector2(49,20),Vector2(-49,20)]),Color("#202e38"))
         for tread in range(9):
-            var tx = -48 + tread * 12
-            _line(Vector2(tx,-27),Vector2(tx+5,-19),Color("#b9c8d0"),3)
-            _line(Vector2(tx,27),Vector2(tx+5,19),Color("#b9c8d0"),3)
+            var tx = -45 + tread*11
+            _poly(PoolVector2Array([Vector2(tx,-27),Vector2(tx+7,-27),Vector2(tx+10,-19),Vector2(tx+2,-17)]),Color("#a9b8c0"))
+            _poly(PoolVector2Array([Vector2(tx,27),Vector2(tx+7,27),Vector2(tx+10,19),Vector2(tx+2,17)]),Color("#a9b8c0"))
+        _line(Vector2(-48,-20),Vector2(48,-20),Color("#e1e9ed"),2)
+        _line(Vector2(-48,20),Vector2(48,20),Color("#53636e"),2)
+    else:
+        _line(Vector2(-34,-10),Vector2(34,-10),Color("#ffffff",0.55),3)
+        _line(Vector2(-34,13),Vector2(34,13),Color("#152b38",0.38),2)
+        for bx in [-34,34]:
+            _circle(Vector2(bx,-16),3.5,Color("#263b4b"),14)
+            _circle(Vector2(bx,-16),1.4,Color("#e5f4fa"),10)
+            _circle(Vector2(bx,16),3.5,Color("#263b4b"),14)
+            _circle(Vector2(bx,16),1.4,Color("#e5f4fa"),10)
 
     for socket in sockets:
-        _circle(socket,6,Color("#142b3b"),16)
-        _circle(socket,2.5,Color("#f4fbff"),12)
+        _circle(socket,7,Color("#142b3b"),20)
+        _circle(socket,4,Color("#6c8998"),16)
+        _circle(socket,2,Color("#f4fbff"),12)
+
+func _inset_points(points, amount):
+    var center = Vector2.ZERO
+    for p in points:
+        center += p
+    center /= max(1,points.size())
+    var result = PoolVector2Array()
+    for p in points:
+        var direction = center - p
+        if direction.length() > 0.001:
+            result.append(p + direction.normalized()*amount)
+        else:
+            result.append(p)
+    return result
 
 func _poly(points, color):
     var poly = Polygon2D.new()
