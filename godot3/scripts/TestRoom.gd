@@ -63,7 +63,7 @@ func _spawn_saved_build():
     var origin = Vector2(480,240)
     for data in BuildData.parts:
         var local_pos = data.position - origin
-        if data.kind == "wheel_large" or data.kind == "wheel_small":
+        if data.kind == "wheel" or data.kind == "wheel_large" or data.kind == "wheel_small":
             _make_physical_wheel(local_pos, data.rotation)
             continue
 
