@@ -31,14 +31,18 @@ const TEXTURES = {
     "radar_dome":"res://assets/parts/radar_dome.png"
 }
 const TARGET_SIZES = {
-    "armor_green":Vector2(120,78), "armor_blue":Vector2(120,78),
-    "armor_yellow":Vector2(120,78), "armor_red":Vector2(120,78),
-    "turret_shell":Vector2(112,82), "power_module":Vector2(112,78),
-    "engine":Vector2(112,82), "energy_cell":Vector2(82,82),
-    "wheel_large":Vector2(66,66), "wheel_small":Vector2(58,58),
-    "track_unit":Vector2(130,76), "suspension_spring":Vector2(94,68),
-    "joint_hub":Vector2(92,54), "hinge_arm":Vector2(90,76),
-    "exhaust_module":Vector2(112,68), "radar_dome":Vector2(78,78)
+    # Armor panels: wide, matching their actual horizontal artwork.
+    "armor_green":Vector2(156,104), "armor_blue":Vector2(156,104),
+    "armor_yellow":Vector2(156,104), "armor_red":Vector2(156,104),
+    # Upper assembly and modules.
+    "turret_shell":Vector2(132,100), "power_module":Vector2(128,92),
+    "engine":Vector2(144,96), "energy_cell":Vector2(94,94),
+    # Running gear: circular wheels stay square; track remains wide.
+    "wheel_large":Vector2(88,88), "wheel_small":Vector2(72,72),
+    "track_unit":Vector2(170,94), "suspension_spring":Vector2(112,70),
+    # Mechanical connectors and equipment.
+    "joint_hub":Vector2(118,68), "hinge_arm":Vector2(108,94),
+    "exhaust_module":Vector2(140,82), "radar_dome":Vector2(100,100)
 }
 
 func configure(kind, label):
