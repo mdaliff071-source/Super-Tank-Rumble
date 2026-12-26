@@ -35,7 +35,7 @@ const TARGET_SIZES = {
     "armor_green":Vector2(156,104), "armor_blue":Vector2(156,104),
     "armor_yellow":Vector2(156,104), "armor_red":Vector2(156,104),
     # Upper assembly and modules.
-    "turret_shell":Vector2(132,100), "power_module":Vector2(128,92),
+    "turret_shell":Vector2(112,82), "power_module":Vector2(128,92),
     "engine":Vector2(144,96), "energy_cell":Vector2(94,94),
     # Running gear: circular wheels stay square; track remains wide.
     "wheel_large":Vector2(88,88), "wheel_small":Vector2(72,72),
