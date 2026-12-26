@@ -63,7 +63,7 @@ func _spawn_saved_build():
     var origin = Vector2(480,240)
     for data in BuildData.parts:
         var local_pos = data.position - origin
-        if data.kind == "wheel":
+        if data.kind == "wheel_large" or data.kind == "wheel_small":
             _make_physical_wheel(local_pos, data.rotation)
             continue
 
@@ -73,8 +73,15 @@ func _spawn_saved_build():
         part.rotation = data.rotation
         vehicle.add_child(part)
 
-        var collision = CollisionPolygon2D.new()
-        collision.polygon = part.shape_points
+        var collision = CollisionShape2D.new()
+        var body_shape = RectangleShape2D.new()
+        var target_size = Vector2(52,34)
+        if data.kind == "turret_shell": target_size = Vector2(48,34)
+        elif data.kind == "track_unit": target_size = Vector2(58,30)
+        elif data.kind == "engine": target_size = Vector2(46,32)
+        elif data.kind == "energy_cell": target_size = Vector2(32,32)
+        body_shape.extents = target_size
+        collision.shape = body_shape
         collision.position = local_pos
         collision.rotation = data.rotation
         vehicle.add_child(collision)
@@ -98,7 +105,7 @@ func _make_physical_wheel(local_pos, wheel_rotation):
     wheel_body.add_child(collision)
 
     var wheel_visual = preload("res://scenes/Part.tscn").instance()
-    wheel_visual.configure("wheel", "Wheel")
+    wheel_visual.configure("wheel_large", "Large Wheel")
     wheel_visual.rotation = wheel_rotation
     wheel_body.add_child(wheel_visual)
     wheel_nodes.append(wheel_body)
@@ -115,8 +122,8 @@ func _make_sample_vehicle():
     BuildData.parts = [
         {"kind":"frame","label":"Frame","position":Vector2(420,260),"rotation":0.0},
         {"kind":"white_armour","label":"White Armour","position":Vector2(420,210),"rotation":0.0},
-        {"kind":"wheel","label":"Wheel","position":Vector2(365,330),"rotation":0.0},
-        {"kind":"wheel","label":"Wheel","position":Vector2(475,330),"rotation":0.0}
+        {"kind":"wheel_large","label":"Large Wheel","position":Vector2(365,330),"rotation":0.0},
+        {"kind":"wheel_large","label":"Large Wheel","position":Vector2(475,330),"rotation":0.0}
     ]
     _spawn_saved_build()
 
@@ -174,6 +181,9 @@ func _physics_process(delta):
                 wheel.sleeping = false
                 wheel.angular_velocity = drive_axis * 8.0
                 wheel.apply_torque_impulse(drive_axis * 180.0)
+        for child in vehicle.get_children():
+            if child.has_method("set_motion_speed"):
+                child.set_motion_speed(drive_axis * 8.0)
     update()
 
 func _process(delta):
