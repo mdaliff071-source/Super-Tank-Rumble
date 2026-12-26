@@ -2,6 +2,7 @@ extends Node2D
 var vehicle
 var drive_axis = 0.0
 var cloud_offset = 0.0
+var wheel_nodes = []
 
 func _ready():
     _make_world()
@@ -38,6 +39,7 @@ func _make_world():
     shape.shape = rect
 
 func _spawn_saved_build():
+    wheel_nodes.clear()
     if BuildData.parts.empty():
         _make_sample_vehicle()
         return
@@ -56,6 +58,8 @@ func _spawn_saved_build():
         part.position = data.position-origin
         part.rotation = data.rotation
         vehicle.add_child(part)
+        if data.kind == "wheel":
+            wheel_nodes.append(part)
         var collision = CollisionPolygon2D.new()
         collision.polygon = part.shape_points
         collision.position = part.position
@@ -115,10 +119,18 @@ func _button(parent,caption,rect,method):
 func _set_drive(axis):
     drive_axis = axis
 
+func _physics_process(delta):
+    if vehicle != null and is_instance_valid(vehicle) and drive_axis != 0.0:
+        vehicle.apply_central_force(Vector2(drive_axis * 1800.0, 0.0))
+        vehicle.sleeping = false
+
 func _process(delta):
     cloud_offset += delta*16.0
-    if vehicle != null and is_instance_valid(vehicle) and drive_axis != 0.0:
-        vehicle.apply_central_force(Vector2(drive_axis*780.0,0))
+    if vehicle != null and is_instance_valid(vehicle):
+        var speed = vehicle.linear_velocity.x
+        for wheel in wheel_nodes:
+            if is_instance_valid(wheel):
+                wheel.rotation += speed * delta / 30.0
     update()
 
 func _reset():
