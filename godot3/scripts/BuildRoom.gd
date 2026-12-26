@@ -40,8 +40,10 @@ func _draw():
                 var ax = int(link.get("as", 0))
                 var bx = int(link.get("bs", 0))
                 if ax < asockets.size() and bx < bsockets.size():
-                    draw_line(asockets[ax], bsockets[bx], Color("#253d4a"), 8, true)
-                    draw_line(asockets[ax], bsockets[bx], Color("#d8e8ee"), 3, true)
+                    var joint_mid = (asockets[ax] + bsockets[bx]) * 0.5
+                    draw_circle(joint_mid, 8.0, Color("#263d49"))
+                    draw_circle(joint_mid, 5.5, Color("#d8e8ee"))
+                    draw_circle(joint_mid, 2.5, Color("#526b78"))
     if selected != null and is_instance_valid(selected):
         draw_arc(selected.position, selected.hit_radius + 8, 0, PI * 2, 48, Color("#fff36a"), 3, true)
 
@@ -110,7 +112,6 @@ func _add_part(kind, label):
     _save_build()
 
 func _restore_build():
-    BuildData.connections = BuildData.connections if BuildData.has("connections") else []
     for data in BuildData.parts:
         var p = PART_SCENE.instance()
         p.configure(data.kind, data.label)
