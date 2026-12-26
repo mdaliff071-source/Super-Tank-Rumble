@@ -1,8 +1,8 @@
-; Godot 3.6.3 polygon-only 2D vehicle workshop
+; Godot 3.6.3 PNG sprite 2D vehicle workshop
 config_version=4
 
 [application]
-config/name="Polygon Vehicle Workshop"
+config/name="Sprite Vehicle Workshop"
 run/main_scene="res://scenes/Menu.tscn"
 
 [autoload]
