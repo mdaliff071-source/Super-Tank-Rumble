@@ -1,6 +1,7 @@
 extends Node2D
 
-# Sprite-only part renderer. PNG assets live in res://assets/parts/.
+# Sprite-only part renderer. Four visible mechanical joint locks are drawn
+# over every PNG part; the PNG artwork itself is unchanged.
 export(String) var part_kind = "armor_green"
 export(String) var part_label = "Green Armor"
 var sockets = []
@@ -9,6 +10,7 @@ var sprite = null
 var motion_speed = 0.0
 var elapsed = 0.0
 var base_sprite_scale = Vector2.ONE
+var joint_half_size = Vector2(42, 27)
 
 const TEXTURES = {
     "armor_green":"res://assets/parts/armor_green.png",
@@ -75,11 +77,24 @@ func _rebuild():
     base_sprite_scale = sprite.scale
     add_child(sprite)
     hit_radius = max(target.x, target.y) * 0.55
-    if part_kind == "wheel_large" or part_kind == "wheel_small":
-        sockets = [Vector2.ZERO]
-        hit_radius = target.x * 0.55
-    else:
-        sockets = [Vector2(-target.x * 0.42,0), Vector2(target.x * 0.42,0)]
+    joint_half_size = target * 0.36
+    # Four universal corner sockets: top-left, top-right, bottom-left, bottom-right.
+    sockets = [
+        Vector2(-joint_half_size.x, -joint_half_size.y),
+        Vector2(joint_half_size.x, -joint_half_size.y),
+        Vector2(-joint_half_size.x, joint_half_size.y),
+        Vector2(joint_half_size.x, joint_half_size.y)
+    ]
+    update()
+
+func _draw():
+    # Metallic rim + dark recessed center + small cross slot make each lock readable.
+    for point in sockets:
+        draw_circle(point, 7.0, Color("#273b48"))
+        draw_circle(point, 5.4, Color("#b8c9d1"))
+        draw_circle(point, 3.2, Color("#344b58"))
+        draw_line(point + Vector2(-2.0, 0), point + Vector2(2.0, 0), Color("#dce7eb"), 1.2)
+        draw_line(point + Vector2(0, -2.0), point + Vector2(0, 2.0), Color("#dce7eb"), 1.2)
 
 func set_motion_speed(speed):
     motion_speed = speed
