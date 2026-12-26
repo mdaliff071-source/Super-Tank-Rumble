@@ -88,11 +88,16 @@ func _rebuild():
     rim.default_color = Color("#e9f8ff")
     add_child(rim)
     if part_kind == "wheel":
-        _circle(Vector2.ZERO,18,Color("#788b99"),24)
-        _circle(Vector2.ZERO,7,Color("#18232d"),16)
-        for i in range(12):
-            var a = PI*2.0*float(i)/12.0
-            _line(Vector2(cos(a)*20,sin(a)*20),Vector2(cos(a)*27,sin(a)*27),Color("#b5c4ce"),3)
+        _circle(Vector2.ZERO,25,Color("#151e27"),32)
+        _circle(Vector2.ZERO,21,Color("#465866"),32)
+        _circle(Vector2.ZERO,16,Color("#9eafbb"),32)
+        _circle(Vector2.ZERO,12,Color("#526674"),24)
+        _circle(Vector2.ZERO,6,Color("#17232d"),20)
+        for i in range(16):
+            var a = PI*2.0*float(i)/16.0
+            _line(Vector2(cos(a)*23,sin(a)*23),Vector2(cos(a)*29,sin(a)*29),Color("#aab9c3"),3)
+            _circle(Vector2(cos(a)*12,sin(a)*12),1.8,Color("#e4edf2"),8)
+        _circle(Vector2(-6,-7),4,Color(1,1,1,0.20),16)
     elif part_kind == "spring":
         for i in range(7):
             var x = -30+i*9
@@ -100,6 +105,12 @@ func _rebuild():
     else:
         _line(Vector2(-25,-9),Vector2(24,-9),Color(1,1,1,0.55),3)
         _line(Vector2(-25,14),Vector2(24,14),Color(0,0,0,0.18),2)
+        for bx in [-34, 34]:
+            _circle(Vector2(bx,-16),3.2,Color("#263b4b"),12)
+            _circle(Vector2(bx,-16),1.2,Color("#e5f4fa"),8)
+            _circle(Vector2(bx,16),3.2,Color("#263b4b"),12)
+            _circle(Vector2(bx,16),1.2,Color("#e5f4fa"),8)
+        _line(Vector2(-34,0),Vector2(34,0),Color(0.04,0.12,0.19,0.18),2)
     for socket in sockets:
         _circle(socket,6,Color("#142b3b"),16)
         _circle(socket,2.5,Color("#f4fbff"),12)
