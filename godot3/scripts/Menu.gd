@@ -38,8 +38,8 @@ func _ready():
     status_label.anchor_bottom = 1.0
     status_label.margin_left = 12
     status_label.margin_right = -12
-    status_label.margin_top = -42
-    status_label.margin_bottom = -12
+    status_label.margin_top = -58
+    status_label.margin_bottom = -8
     status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     status_label.add_color_override("font_color", Color(1, 0.85, 0.35))
     add_child(status_label)
@@ -62,15 +62,31 @@ func _ready():
     play.raise()
 
 func _play():
-    status_label.text = "PLAY PRESSED - checking Build Room..."
-    if not ResourceLoader.exists("res://scenes/BuildRoom.tscn"):
-        status_label.text = "ERROR: BuildRoom.tscn is missing"
+    status_label.text = "CHECK 1/4: Part.gd..."
+    var part_script = ResourceLoader.load("res://scripts/Part.gd")
+    if part_script == null:
+        status_label.text = "LOAD FAIL: scripts/Part.gd"
         return
-    var target = load("res://scenes/BuildRoom.tscn")
+
+    status_label.text = "CHECK 2/4: Part.tscn..."
+    var part_scene = ResourceLoader.load("res://scenes/Part.tscn")
+    if part_scene == null:
+        status_label.text = "LOAD FAIL: scenes/Part.tscn"
+        return
+
+    status_label.text = "CHECK 3/4: BuildRoom.gd..."
+    var build_script = ResourceLoader.load("res://scripts/BuildRoom.gd")
+    if build_script == null:
+        status_label.text = "LOAD FAIL: scripts/BuildRoom.gd"
+        return
+
+    status_label.text = "CHECK 4/4: BuildRoom.tscn..."
+    var target = ResourceLoader.load("res://scenes/BuildRoom.tscn")
     if target == null:
-        status_label.text = "ERROR: BuildRoom failed to load. Check Godot errors."
+        status_label.text = "LOAD FAIL: scenes/BuildRoom.tscn"
         return
-    status_label.text = "Build Room loaded - opening..."
+
+    status_label.text = "All files loaded. Opening Build Room..."
     var err = get_tree().change_scene_to(target)
     if err != OK:
-        status_label.text = "ERROR: Scene change failed (" + str(err) + ")"
+        status_label.text = "SCENE SWITCH ERROR: " + str(err)
