@@ -46,7 +46,7 @@ func _spawn_saved_build():
 
     vehicle = RigidBody2D.new()
     vehicle.name = "SavedVehicle"
-    vehicle.position = Vector2(480,290)
+    vehicle.position = Vector2(480,313)
     vehicle.mass = max(8.0, float(BuildData.parts.size()) * 2.0)
     vehicle.friction = 1.2
     vehicle.linear_damp = 0.12
@@ -87,7 +87,7 @@ func _make_physical_wheel(local_pos, wheel_rotation):
     wheel_body.friction = 2.2
     wheel_body.bounce = 0.0
     wheel_body.linear_damp = 0.08
-    wheel_body.angular_damp = 0.12
+    wheel_body.angular_damp = 0.04
     wheel_body.can_sleep = false
     add_child(wheel_body)
 
@@ -168,11 +168,12 @@ func _physics_process(delta):
     cloud_offset += delta * 16.0
     if vehicle != null and is_instance_valid(vehicle) and drive_axis != 0.0:
         vehicle.sleeping = false
-        vehicle.apply_central_force(Vector2(drive_axis * 420.0, 0.0))
+        vehicle.apply_central_force(Vector2(drive_axis * 2200.0, 0.0))
         for wheel in wheel_nodes:
             if is_instance_valid(wheel):
                 wheel.sleeping = false
-                wheel.apply_torque_impulse(drive_axis * 14000.0 * delta)
+                wheel.angular_velocity = drive_axis * 8.0
+                wheel.apply_torque_impulse(drive_axis * 180.0)
     update()
 
 func _process(delta):
