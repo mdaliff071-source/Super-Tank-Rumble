@@ -155,12 +155,13 @@ func get_collision_polygons():
     if source_image == null:
         return result
 
+    source_image.lock()
     var used_rect = source_image.get_used_rect()
-    if used_rect.size.x <= 0 or used_rect.size.y <= 0:
-        return result
-
     var bitmap = BitMap.new()
     bitmap.create_from_image_alpha(source_image, 0.45)
+    source_image.unlock()
+    if used_rect.size.x <= 0 or used_rect.size.y <= 0:
+        return result
     var source_polygons = bitmap.opaque_to_polygons(Rect2(used_rect.position, used_rect.size), 3.0)
     var target = TARGET_SIZES.get(part_kind, Vector2(110,72))
     var factor = min(target.x / used_rect.size.x, target.y / used_rect.size.y)
