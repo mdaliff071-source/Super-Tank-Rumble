@@ -113,6 +113,10 @@ func _spawn_saved_build():
         joint.disable_collision = true
         jointed_indices[ai] = true
         jointed_indices[bi] = true
+        part_visuals[ai].visible_socket_indices.append(asi)
+        part_visuals[bi].visible_socket_indices.append(bsi)
+        part_visuals[ai].update()
+        part_visuals[bi].update()
 
     # The first saved part is the drive anchor; connected pieces follow through joints.
     if not part_bodies.empty():
