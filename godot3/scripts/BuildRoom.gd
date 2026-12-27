@@ -78,7 +78,7 @@ func _make_ui():
     row.rect_min_size = Vector2(0, 68)
     row.add_constant_override("separation", 9)
     scroll.add_child(row)
-    var entries = [["GREEN ARMOR","armor_green"],["BLUE ARMOR","armor_blue"],["YELLOW ARMOR","armor_yellow"],["RED ARMOR","armor_red"],["TURRET SHELL","turret_shell"],["ENGINE","engine"],["LARGE WHEEL","wheel_large"],["SMALL WHEEL","wheel_small"],["TRACK","track_unit"],["SUSPENSION","suspension_spring"],["JOINT HUB","joint_hub"],["HINGE ARM","hinge_arm"],["POWER MODULE","power_module"],["ENERGY CELL","energy_cell"],["RADAR","radar_dome"],["EXHAUST","exhaust_module"]]
+    var entries = [["FRAME HULL","frame_hull"],["GREEN ARMOR","armor_green"],["BLUE ARMOR","armor_blue"],["YELLOW ARMOR","armor_yellow"],["RED ARMOR","armor_red"],["ENGINE","engine"],["LARGE WHEEL","wheel_large"],["SMALL WHEEL","wheel_small"],["TRACK","track_unit"],["SUSPENSION","suspension_spring"],["JOINT HUB","joint_hub"],["HINGE ARM","hinge_arm"],["BATTERY MODULE","power_module"],["ENERGY CELL","energy_cell"],["SENSOR DOME","radar_dome"],["EXHAUST","exhaust_module"]]
     for entry in entries:
         var b = Button.new()
         b.text = entry[0]

@@ -14,28 +14,29 @@ var joint_half_size = Vector2(42, 27)
 
 const TEXTURES = {
     "armor_green":"res://assets/parts/armor_green.png",
-    "armor_blue":"res://assets/parts/armor_blue.png",
+    "frame_hull":"res://assets/parts/frame_hull.png",
+    "armor_blue":"res://assets/parts/armor_plate_blue.png",
     "armor_yellow":"res://assets/parts/armor_yellow.png",
     "armor_red":"res://assets/parts/armor_red.png",
-    "turret_shell":"res://assets/parts/turret_shell.png",
-    "power_module":"res://assets/parts/power_module.png",
-    "engine":"res://assets/parts/engine.png",
+    "power_module":"res://assets/parts/battery_module.png",
+    "engine":"res://assets/parts/engine_module.png",
     "energy_cell":"res://assets/parts/energy_cell.png",
-    "wheel_large":"res://assets/parts/wheel_large.png",
+    "wheel_large":"res://assets/parts/wheel_center_pivot.png",
     "wheel_small":"res://assets/parts/wheel_small.png",
     "track_unit":"res://assets/parts/track_unit.png",
     "suspension_spring":"res://assets/parts/suspension_spring.png",
     "joint_hub":"res://assets/parts/joint_hub.png",
     "hinge_arm":"res://assets/parts/hinge_arm.png",
     "exhaust_module":"res://assets/parts/exhaust_module.png",
-    "radar_dome":"res://assets/parts/radar_dome.png"
+    "radar_dome":"res://assets/parts/sensor_dome.png"
 }
 const TARGET_SIZES = {
     # Armor panels: wide, matching their actual horizontal artwork.
     "armor_green":Vector2(156,104), "armor_blue":Vector2(156,104),
+    "frame_hull":Vector2(170,112),
     "armor_yellow":Vector2(156,104), "armor_red":Vector2(156,104),
     # Upper assembly and modules.
-    "turret_shell":Vector2(112,82), "power_module":Vector2(128,92),
+    "power_module":Vector2(128,92),
     "engine":Vector2(144,96), "energy_cell":Vector2(94,94),
     # Running gear: circular wheels stay square; track remains wide.
     "wheel_large":Vector2(88,88), "wheel_small":Vector2(72,72),
