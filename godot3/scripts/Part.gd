@@ -50,7 +50,7 @@ func configure(kind, label):
     if kind == "wheel": kind = "wheel_large"
     elif kind == "white_armour": kind = "armor_blue"
     elif kind == "yellow_armour": kind = "armor_yellow"
-    elif kind == "frame": kind = "armor_green"
+    elif kind == "frame": kind = "frame_hull"
     elif kind == "spring": kind = "suspension_spring"
     elif kind == "track": kind = "track_unit"
     elif kind == "battery": kind = "energy_cell"
@@ -142,6 +142,46 @@ func _process(delta):
         sprite.position.y = bounce * 2.4
     elif part_kind == "track_unit":
         update()
+
+# Build collision polygons from the PNG alpha silhouette.
+# Each returned polygon is scaled into this Part node's local coordinates.
+func get_collision_polygons():
+    var result = []
+    var texture_path = TEXTURES.get(part_kind, TEXTURES["armor_green"])
+    var source_texture = load(texture_path)
+    if source_texture == null:
+        return result
+    var source_image = source_texture.get_data()
+    if source_image == null:
+        return result
+
+    var used_rect = source_image.get_used_rect()
+    if used_rect.size.x <= 0 or used_rect.size.y <= 0:
+        return result
+
+    var bitmap = BitMap.new()
+    bitmap.create_from_image_alpha(source_image, 0.45)
+    var source_polygons = bitmap.opaque_to_polygons(Rect2(used_rect.position, used_rect.size), 3.0)
+    var target = TARGET_SIZES.get(part_kind, Vector2(110,72))
+    var factor = min(target.x / used_rect.size.x, target.y / used_rect.size.y)
+    var center = used_rect.position + used_rect.size * 0.5
+
+    for source_polygon in source_polygons:
+        if source_polygon.size() < 3:
+            continue
+        var local_polygon = PoolVector2Array()
+        for point in source_polygon:
+            local_polygon.append((point - center) * factor)
+        result.append(local_polygon)
+
+    if result.empty():
+        result.append(PoolVector2Array([
+            Vector2(-target.x * 0.5, -target.y * 0.5),
+            Vector2(target.x * 0.5, -target.y * 0.5),
+            Vector2(target.x * 0.5, target.y * 0.5),
+            Vector2(-target.x * 0.5, target.y * 0.5)
+        ]))
+    return result
 
 func get_world_sockets():
     var out = []
