@@ -178,7 +178,7 @@ func _build_collision_polygons():
     source_image.unlock()
     if used_rect.size.x <= 0 or used_rect.size.y <= 0:
         return result
-    var source_polygons = bitmap.opaque_to_polygons(Rect2(used_rect.position, used_rect.size), 1.0)
+    var source_polygons = bitmap.opaque_to_polygons(Rect2(Vector2.ZERO, source_image.get_size()), 1.0)
     var target = TARGET_SIZES.get(part_kind, Vector2(110,72))
     var factor = min(target.x / used_rect.size.x, target.y / used_rect.size.y)
     var center = used_rect.position + used_rect.size * 0.5
@@ -192,12 +192,7 @@ func _build_collision_polygons():
         result.append(local_polygon)
 
     if result.empty():
-        result.append(PoolVector2Array([
-            Vector2(-target.x * 0.5, -target.y * 0.5),
-            Vector2(target.x * 0.5, -target.y * 0.5),
-            Vector2(target.x * 0.5, target.y * 0.5),
-            Vector2(-target.x * 0.5, target.y * 0.5)
-        ]))
+        push_warning("No alpha collision polygon generated for part: " + part_kind)
     return result
 
 func get_world_sockets():
