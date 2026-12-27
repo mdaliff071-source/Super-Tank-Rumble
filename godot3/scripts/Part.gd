@@ -12,6 +12,7 @@ var elapsed = 0.0
 var base_sprite_scale = Vector2.ONE
 var joint_half_size = Vector2(42, 27)
 var collision_polygons = []
+var visible_socket_indices = []
 export(bool) var show_collision_outline = false
 
 const TEXTURES = {
@@ -117,7 +118,10 @@ func _draw():
                 outline.append(polygon[0])
                 draw_polyline(outline, Color(1.0, 0.12, 0.12, 1.0), 2.0, true)
     # Metallic rim + dark recessed center + small cross slot make each lock readable.
-    for point in sockets:
+    for socket_index in visible_socket_indices:
+        if socket_index < 0 or socket_index >= sockets.size():
+            continue
+        var point = sockets[socket_index]
         draw_circle(point, 7.0, Color("#273b48"))
         draw_circle(point, 5.4, Color("#b8c9d1"))
         draw_circle(point, 3.2, Color("#344b58"))
