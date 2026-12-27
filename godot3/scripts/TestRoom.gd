@@ -174,14 +174,19 @@ func _set_drive(axis):
 
 func _physics_process(delta):
     cloud_offset += delta * 16.0
-    if vehicle != null and is_instance_valid(vehicle) and drive_axis != 0.0:
+    if vehicle != null and is_instance_valid(vehicle):
         vehicle.sleeping = false
-        vehicle.apply_central_force(Vector2(drive_axis * 2200.0, 0.0))
+        # Give the chassis a controlled horizontal drive speed. The old force-only
+        # approach could fail to overcome the detached/free wheel joint setup.
+        var target_speed = drive_axis * 230.0
+        vehicle.linear_velocity.x = lerp(vehicle.linear_velocity.x, target_speed, min(1.0, delta * 6.0))
+
         for wheel in wheel_nodes:
             if is_instance_valid(wheel):
                 wheel.sleeping = false
+                wheel.linear_velocity.x = vehicle.linear_velocity.x
                 wheel.angular_velocity = drive_axis * 8.0
-                wheel.apply_torque_impulse(drive_axis * 180.0)
+
         for child in vehicle.get_children():
             if child.has_method("set_motion_speed"):
                 child.set_motion_speed(drive_axis * 8.0)
