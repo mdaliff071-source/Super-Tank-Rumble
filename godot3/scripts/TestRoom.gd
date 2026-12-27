@@ -3,6 +3,10 @@ var vehicle
 var drive_axis = 0.0
 var cloud_offset = 0.0
 var wheel_nodes = []
+var part_bodies = []
+var part_visuals = []
+var wheel_indices = []
+var jointed_indices = {}
 
 func _ready():
     _make_world()
@@ -39,75 +43,82 @@ func _make_world():
     shape.shape = rect
 
 func _spawn_saved_build():
+    part_bodies.clear()
+    part_visuals.clear()
     wheel_nodes.clear()
+    wheel_indices.clear()
+    jointed_indices.clear()
     if BuildData.parts.empty():
         _make_sample_vehicle()
         return
 
-    vehicle = RigidBody2D.new()
-    vehicle.name = "SavedVehicle"
-    vehicle.position = Vector2(480,313)
-    vehicle.mass = max(8.0, float(BuildData.parts.size()) * 2.0)
-    vehicle.friction = 1.2
-    vehicle.linear_damp = 0.12
-    vehicle.angular_damp = 1.4
-    vehicle.can_sleep = false
-    add_child(vehicle)
+    var world_offset = Vector2(0,73)
+    for index in range(BuildData.parts.size()):
+        var data = BuildData.parts[index]
+        var is_wheel = data.kind == "wheel" or data.kind == "wheel_large" or data.kind == "wheel_small"
+        var body = RigidBody2D.new()
+        body.name = "PartBody" + str(index)
+        body.position = data.position + world_offset
+        body.rotation = data.rotation
+        body.mass = 2.4 if is_wheel else 4.0
+        body.friction = 1.2
+        body.bounce = 0.0
+        body.linear_damp = 0.12
+        body.angular_damp = 0.35
+        body.can_sleep = false
+        add_child(body)
+        part_bodies.append(body)
 
-    var origin = Vector2(480,240)
-    for data in BuildData.parts:
-        var local_pos = data.position - origin
-        if data.kind == "wheel" or data.kind == "wheel_large" or data.kind == "wheel_small":
-            _make_physical_wheel(local_pos, data.rotation, data.kind)
+        var visual = preload("res://scenes/Part.tscn").instance()
+        visual.configure(data.kind, data.label)
+        visual.position = Vector2.ZERO
+        visual.rotation = 0.0
+        visual.show_collision_outline = true
+        body.add_child(visual)
+        part_visuals.append(visual)
+
+        if is_wheel:
+            var circle_shape = CircleShape2D.new()
+            circle_shape.radius = 21.0 if data.kind == "wheel_small" else 29.0
+            var wheel_collision = CollisionShape2D.new()
+            wheel_collision.shape = circle_shape
+            body.add_child(wheel_collision)
+            wheel_nodes.append(body)
+            wheel_indices.append(index)
+        else:
+            for polygon_points in visual.get_collision_polygons():
+                var collision = CollisionPolygon2D.new()
+                collision.build_mode = CollisionPolygon2D.BUILD_SOLIDS
+                collision.polygon = polygon_points
+                body.add_child(collision)
+
+    # Only explicit saved BuildRoom connections create physical joints.
+    for link in BuildData.connections:
+        var ai = int(link.get("a", -1))
+        var bi = int(link.get("b", -1))
+        var asi = int(link.get("as", -1))
+        var bsi = int(link.get("bs", -1))
+        if ai < 0 or bi < 0 or ai >= part_bodies.size() or bi >= part_bodies.size():
             continue
+        var sockets_a = part_visuals[ai].get_world_sockets()
+        var sockets_b = part_visuals[bi].get_world_sockets()
+        if asi < 0 or bsi < 0 or asi >= sockets_a.size() or bsi >= sockets_b.size():
+            continue
+        var joint = PinJoint2D.new()
+        joint.name = "SavedJoint_%d_%d" % [ai, bi]
+        joint.position = (sockets_a[asi] + sockets_b[bsi]) * 0.5
+        add_child(joint)
+        joint.node_a = joint.get_path_to(part_bodies[ai])
+        joint.node_b = joint.get_path_to(part_bodies[bi])
+        joint.disable_collision = true
+        jointed_indices[ai] = true
+        jointed_indices[bi] = true
 
-        var part = preload("res://scenes/Part.tscn").instance()
-        part.configure(data.kind,data.label)
-        part.position = local_pos
-        part.rotation = data.rotation
-        vehicle.add_child(part)
-
-        # Match physics to the visible transparent-PNG silhouette, not a box.
-        for polygon_points in part.get_collision_polygons():
-            var collision = CollisionPolygon2D.new()
-            collision.build_mode = CollisionPolygon2D.BUILD_SOLIDS
-            collision.polygon = polygon_points
-            collision.position = local_pos
-            collision.rotation = data.rotation
-            vehicle.add_child(collision)
-
-func _make_physical_wheel(local_pos, wheel_rotation, wheel_kind):
-    var wheel_body = RigidBody2D.new()
-    wheel_body.name = "PhysicsWheel" + str(wheel_nodes.size())
-    wheel_body.position = vehicle.position + local_pos
-    wheel_body.mass = 2.4
-    wheel_body.friction = 2.2
-    wheel_body.bounce = 0.0
-    wheel_body.linear_damp = 0.08
-    wheel_body.angular_damp = 0.04
-    wheel_body.can_sleep = false
-    add_child(wheel_body)
-
-    var circle_shape = CircleShape2D.new()
-    circle_shape.radius = 21.0 if wheel_kind == "wheel_small" else 29.0
-    var collision = CollisionShape2D.new()
-    collision.shape = circle_shape
-    wheel_body.add_child(collision)
-
-    var wheel_visual = preload("res://scenes/Part.tscn").instance()
-    var wheel_label = "Small Wheel" if wheel_kind == "wheel_small" else "Large Wheel"
-    wheel_visual.configure(wheel_kind, wheel_label)
-    wheel_visual.rotation = wheel_rotation
-    wheel_body.add_child(wheel_visual)
-    wheel_nodes.append(wheel_body)
-
-    var joint = PinJoint2D.new()
-    joint.name = "WheelJoint" + str(wheel_nodes.size())
-    joint.position = wheel_body.position
-    add_child(joint)
-    joint.node_a = joint.get_path_to(vehicle)
-    joint.node_b = joint.get_path_to(wheel_body)
-    joint.disable_collision = true
+    # The first saved part is the drive anchor; connected pieces follow through joints.
+    if not part_bodies.empty():
+        vehicle = part_bodies[0]
+    else:
+        vehicle = null
 
 func _make_sample_vehicle():
     BuildData.parts = [
@@ -115,6 +126,11 @@ func _make_sample_vehicle():
         {"kind":"white_armour","label":"White Armour","position":Vector2(420,210),"rotation":0.0},
         {"kind":"wheel_large","label":"Large Wheel","position":Vector2(365,330),"rotation":0.0},
         {"kind":"wheel_large","label":"Large Wheel","position":Vector2(475,330),"rotation":0.0}
+    ]
+    BuildData.connections = [
+        {"a":0,"as":0,"b":1,"bs":2},
+        {"a":0,"as":2,"b":2,"bs":1},
+        {"a":0,"as":3,"b":3,"bs":0}
     ]
     _spawn_saved_build()
 
@@ -146,7 +162,7 @@ func _make_ui():
     right.connect("button_up",self,"_set_drive",[0.0])
     root.add_child(right)
     var note = Label.new()
-    note.text = "Your saved sprite build is loaded here. Hold DRIVE to move."
+    note.text = "Saved joints connect parts. Red outline = PNG collision boundary."
     note.rect_position = Vector2(360,470)
     note.add_color_override("font_color",Color("#173d50"))
     root.add_child(note)
@@ -166,20 +182,17 @@ func _physics_process(delta):
     cloud_offset += delta * 16.0
     if vehicle != null and is_instance_valid(vehicle):
         vehicle.sleeping = false
-        # Give the chassis a controlled horizontal drive speed. The old force-only
-        # approach could fail to overcome the detached/free wheel joint setup.
         var target_speed = drive_axis * 230.0
         vehicle.linear_velocity.x = lerp(vehicle.linear_velocity.x, target_speed, min(1.0, delta * 6.0))
-
-        for wheel in wheel_nodes:
-            if is_instance_valid(wheel):
+        for i in range(wheel_nodes.size()):
+            var part_index = wheel_indices[i]
+            var wheel = wheel_nodes[i]
+            if is_instance_valid(wheel) and jointed_indices.has(part_index):
                 wheel.sleeping = false
-                wheel.linear_velocity.x = vehicle.linear_velocity.x
                 wheel.angular_velocity = drive_axis * 8.0
-
-        for child in vehicle.get_children():
-            if child.has_method("set_motion_speed"):
-                child.set_motion_speed(drive_axis * 8.0)
+        for visual in part_visuals:
+            if is_instance_valid(visual) and visual.get_parent() != null and jointed_indices.has(part_visuals.find(visual)):
+                visual.set_motion_speed(drive_axis * 8.0)
     update()
 
 func _process(delta):
