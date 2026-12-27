@@ -11,6 +11,8 @@ var motion_speed = 0.0
 var elapsed = 0.0
 var base_sprite_scale = Vector2.ONE
 var joint_half_size = Vector2(42, 27)
+var collision_polygons = []
+export(bool) var show_collision_outline = false
 
 const TEXTURES = {
     "armor_green":"res://assets/parts/armor_green.png",
@@ -104,9 +106,16 @@ func _rebuild():
         Vector2(-joint_half_size.x, joint_half_size.y),
         Vector2(joint_half_size.x, joint_half_size.y)
     ]
+    collision_polygons = _build_collision_polygons()
     update()
 
 func _draw():
+    if show_collision_outline:
+        for polygon in collision_polygons:
+            if polygon.size() >= 3:
+                var outline = PoolVector2Array(polygon)
+                outline.append(polygon[0])
+                draw_polyline(outline, Color(1.0, 0.12, 0.12, 1.0), 2.0, true)
     # Metallic rim + dark recessed center + small cross slot make each lock readable.
     for point in sockets:
         draw_circle(point, 7.0, Color("#273b48"))
@@ -146,6 +155,9 @@ func _process(delta):
 # Build collision polygons from the PNG alpha silhouette.
 # Each returned polygon is scaled into this Part node's local coordinates.
 func get_collision_polygons():
+    return collision_polygons
+
+func _build_collision_polygons():
     var result = []
     var texture_path = TEXTURES.get(part_kind, TEXTURES["armor_green"])
     var source_texture = load(texture_path)
@@ -158,11 +170,11 @@ func get_collision_polygons():
     source_image.lock()
     var used_rect = source_image.get_used_rect()
     var bitmap = BitMap.new()
-    bitmap.create_from_image_alpha(source_image, 0.45)
+    bitmap.create_from_image_alpha(source_image, 0.05)
     source_image.unlock()
     if used_rect.size.x <= 0 or used_rect.size.y <= 0:
         return result
-    var source_polygons = bitmap.opaque_to_polygons(Rect2(used_rect.position, used_rect.size), 3.0)
+    var source_polygons = bitmap.opaque_to_polygons(Rect2(used_rect.position, used_rect.size), 1.0)
     var target = TARGET_SIZES.get(part_kind, Vector2(110,72))
     var factor = min(target.x / used_rect.size.x, target.y / used_rect.size.y)
     var center = used_rect.position + used_rect.size * 0.5
