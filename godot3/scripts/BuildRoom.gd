@@ -105,6 +105,7 @@ func _button(parent, caption, rect, method):
 func _add_part(kind, label):
     var p = PART_SCENE.instance()
     p.configure(kind, label)
+    p.visible_socket_indices = [0, 1, 2, 3]
     p.position = Vector2(460 + rand_range(-35,35), 230 + rand_range(-25,25))
     add_child(p)
     parts.append(p)
@@ -115,6 +116,7 @@ func _restore_build():
     for data in BuildData.parts:
         var p = PART_SCENE.instance()
         p.configure(data.kind, data.label)
+        p.visible_socket_indices = [0, 1, 2, 3]
         p.position = data.position
         p.rotation = data.rotation
         add_child(p)
