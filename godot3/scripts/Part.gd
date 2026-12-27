@@ -133,7 +133,12 @@ func _process(delta):
     elif part_kind == "engine" and abs(motion_speed) > 0.01:
         sprite.position.y = sin(elapsed * 24.0) * 0.8
     elif part_kind == "suspension_spring":
-        sprite.scale = Vector2(base_sprite_scale.x, base_sprite_scale.y * (1.0 + sin(elapsed * 13.0) * 0.035))
+        # Suspension compresses and rebounds while the vehicle is moving.
+        # Keep X scale fixed so the spring does not become wider/narrower.
+        var travel = clamp(abs(motion_speed) / 8.0, 0.0, 1.0)
+        var bounce = sin(elapsed * 18.0) * travel
+        sprite.scale = Vector2(base_sprite_scale.x, base_sprite_scale.y * (1.0 - bounce * 0.085))
+        sprite.position.y = bounce * 2.4
     elif part_kind == "track_unit":
         update()
 
