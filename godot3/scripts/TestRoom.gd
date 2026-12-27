@@ -78,19 +78,14 @@ func _spawn_saved_build():
         part_visuals.append(visual)
 
         if is_wheel:
-            var circle_shape = CircleShape2D.new()
-            circle_shape.radius = 21.0 if data.kind == "wheel_small" else 29.0
-            var wheel_collision = CollisionShape2D.new()
-            wheel_collision.shape = circle_shape
-            body.add_child(wheel_collision)
             wheel_nodes.append(body)
             wheel_indices.append(index)
-        else:
-            for polygon_points in visual.get_collision_polygons():
-                var collision = CollisionPolygon2D.new()
-                collision.build_mode = CollisionPolygon2D.BUILD_SOLIDS
-                collision.polygon = polygon_points
-                body.add_child(collision)
+        # Every part, including wheels, uses its own PNG alpha silhouette.
+        for polygon_points in visual.get_collision_polygons():
+            var collision = CollisionPolygon2D.new()
+            collision.build_mode = CollisionPolygon2D.BUILD_SOLIDS
+            collision.polygon = polygon_points
+            body.add_child(collision)
 
     # Only explicit saved BuildRoom connections create physical joints.
     for link in BuildData.connections:
