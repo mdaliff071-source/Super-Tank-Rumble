@@ -72,10 +72,24 @@ func _rebuild():
     if texture == null:
         push_error("Missing PNG asset: " + path + " (copy sprite pack to godot3/assets/parts/)")
         return
-    sprite.texture = texture
+    # Crop transparent padding at runtime without changing or regenerating the PNG.
+    # This prevents large empty margins from shrinking the visible artwork.
+    var image = texture.get_data()
+    var visible_texture = texture
+    var tex_size = texture.get_size()
+    if image != null:
+        image.lock()
+        var used_rect = image.get_used_rect()
+        image.unlock()
+        if used_rect.size.x > 0 and used_rect.size.y > 0:
+            var atlas = AtlasTexture.new()
+            atlas.atlas = texture
+            atlas.region = used_rect
+            visible_texture = atlas
+            tex_size = used_rect.size
+    sprite.texture = visible_texture
     sprite.centered = true
     var target = TARGET_SIZES.get(part_kind, Vector2(110,72))
-    var tex_size = texture.get_size()
     var factor = min(target.x / tex_size.x, target.y / tex_size.y)
     sprite.scale = Vector2(factor, factor)
     base_sprite_scale = sprite.scale
@@ -99,6 +113,13 @@ func _draw():
         draw_circle(point, 3.2, Color("#344b58"))
         draw_line(point + Vector2(-2.0, 0), point + Vector2(2.0, 0), Color("#dce7eb"), 1.2)
         draw_line(point + Vector2(0, -2.0), point + Vector2(0, 2.0), Color("#dce7eb"), 1.2)
+    # Moving tread marks make the track belt visibly animate while driving.
+    if part_kind == "track_unit" and abs(motion_speed) > 0.01:
+        var phase = fposmod(elapsed * motion_speed * 3.0, 16.0)
+        for i in range(11):
+            var x = -76.0 + float(i) * 16.0 + phase
+            draw_line(Vector2(x, -39), Vector2(x + 7, -35), Color("#d6dde0"), 2.0)
+            draw_line(Vector2(x, 39), Vector2(x + 7, 35), Color("#d6dde0"), 2.0)
 
 func set_motion_speed(speed):
     motion_speed = speed
@@ -113,6 +134,8 @@ func _process(delta):
         sprite.position.y = sin(elapsed * 24.0) * 0.8
     elif part_kind == "suspension_spring":
         sprite.scale = Vector2(base_sprite_scale.x, base_sprite_scale.y * (1.0 + sin(elapsed * 13.0) * 0.035))
+    elif part_kind == "track_unit":
+        update()
 
 func get_world_sockets():
     var out = []
