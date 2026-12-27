@@ -54,12 +54,6 @@ func _spawn_saved_build():
     vehicle.can_sleep = false
     add_child(vehicle)
 
-    var hull_shape = CollisionShape2D.new()
-    var hull = RectangleShape2D.new()
-    hull.extents = Vector2(105,24)
-    hull_shape.shape = hull
-    vehicle.add_child(hull_shape)
-
     var origin = Vector2(480,240)
     for data in BuildData.parts:
         var local_pos = data.position - origin
@@ -73,18 +67,14 @@ func _spawn_saved_build():
         part.rotation = data.rotation
         vehicle.add_child(part)
 
-        var collision = CollisionShape2D.new()
-        var body_shape = RectangleShape2D.new()
-        var target_size = Vector2(52,34)
-        if data.kind == "turret_shell": target_size = Vector2(48,34)
-        elif data.kind == "track_unit": target_size = Vector2(58,30)
-        elif data.kind == "engine": target_size = Vector2(46,32)
-        elif data.kind == "energy_cell": target_size = Vector2(32,32)
-        body_shape.extents = target_size
-        collision.shape = body_shape
-        collision.position = local_pos
-        collision.rotation = data.rotation
-        vehicle.add_child(collision)
+        # Match physics to the visible transparent-PNG silhouette, not a box.
+        for polygon_points in part.get_collision_polygons():
+            var collision = CollisionPolygon2D.new()
+            collision.build_mode = CollisionPolygon2D.BUILD_SOLIDS
+            collision.polygon = polygon_points
+            collision.position = local_pos
+            collision.rotation = data.rotation
+            vehicle.add_child(collision)
 
 func _make_physical_wheel(local_pos, wheel_rotation, wheel_kind):
     var wheel_body = RigidBody2D.new()
